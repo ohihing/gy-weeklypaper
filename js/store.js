@@ -208,13 +208,17 @@
   }
 
 
-  // ---------- 교회력 (절기 색) ----------
+  // ---------- 교회력 (절기 색 · 예장 통합 기준) ----------
+  // 보라: 대림절·사순절 / 흰색: 성탄절·주현절·수세주일·산상변모주일·부활절·삼위일체주일
+  // 빨강: 종려주일·고난주간·성령강림주일 / 검정: 성금요일 / 초록: 그 밖의 주일(주현절 후·성령강림절 후)
   const SEASON_COLORS = {
-    purple: { color: "#4A2C6D", tint: "#F3EFF7", colorName: "보라" },
-    gold:   { color: "#86651F", tint: "#F7F2E6", colorName: "금색" },
-    green:  { color: "#22503C", tint: "#EEF4F0", colorName: "초록" },
-    red:    { color: "#8C2323", tint: "#F8EDEC", colorName: "빨강" },
+    purple: { color: "#4A2C6D", tint: "#F3EFF7", coverBg: "#4A2C6D", coverInk: "#FFFFFF", colorName: "보라" },
+    white:  { color: "#8A6620", tint: "#F8F3E7", coverBg: "#FFFFFF", coverInk: "#1F1E1D", colorName: "흰색" },
+    green:  { color: "#22503C", tint: "#EEF4F0", coverBg: "#22503C", coverInk: "#FFFFFF", colorName: "초록" },
+    red:    { color: "#8C2323", tint: "#F8EDEC", coverBg: "#8C2323", coverInk: "#FFFFFF", colorName: "빨강" },
+    black:  { color: "#2A2928", tint: "#F0EFED", coverBg: "#2A2928", coverInk: "#FFFFFF", colorName: "검정" },
   };
+  SEASON_COLORS.gold = SEASON_COLORS.white; // 예전 설정 호환
   function easter(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
     const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
@@ -224,47 +228,64 @@
     return new Date(y, month - 1, day);
   }
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째"];
+  const ORD = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째"];
   function season(iso) {
     const d = iso ? new Date(iso + "T00:00:00") : new Date();
-    const y = d.getFullYear();
-    const sun = d.getDay() === 0;
+    d.setHours(0, 0, 0, 0);
+    const y = d.getFullYear(), t = d.getTime(), sun = d.getDay() === 0;
+    const same = (x) => x.getTime() === t;
     const xmas = new Date(y, 11, 25);
     const adv4 = addDays(xmas, -(xmas.getDay() === 0 ? 7 : xmas.getDay()));
     const adv1 = addDays(adv4, -21);
-    const E = easter(y), ash = addDays(E, -46), lent1 = addDays(E, -42), palm = addDays(E, -7), pent = addDays(E, 49);
-    const t = d.getTime();
+    const epi = new Date(y, 0, 6);
+    const baptism = addDays(epi, 7 - epi.getDay());          // 주현절 다음 주일 = 수세주일
+    const E = easter(y), ash = addDays(E, -46), lent1 = addDays(E, -42);
+    const transfig = addDays(ash, -3);                        // 재의 수요일 전 주일 = 산상변모주일
+    const palm = addDays(E, -7), goodFri = addDays(E, -2), pent = addDays(E, 49), trinity = addDays(E, 56);
     const wk = (start) => Math.floor((t - start.getTime()) / 6048e5);
-    let key, name, label = "";
+    let key, name, label;
     if (t >= adv1.getTime() && t < xmas.getTime()) {
       key = "purple"; name = "대림절"; label = sun ? `대림절 ${ORD[wk(adv1)]} 주일` : name;
-    } else if (t >= xmas.getTime() || (d.getMonth() === 0 && d.getDate() <= 5)) {
-      key = "gold"; name = "성탄절"; label = (d.getMonth() === 11 && d.getDate() === 25) ? "성탄절" : sun ? "성탄절 후 주일" : name;
+    } else if (t >= xmas.getTime() || t < epi.getTime()) {
+      key = "white"; name = "성탄절"; label = (d.getMonth() === 11 && d.getDate() === 25) ? "성탄절" : sun ? "성탄절 후 주일" : name;
+    } else if (same(epi)) {
+      key = "white"; name = "주현절"; label = "주현절";
+    } else if (same(baptism)) {
+      key = "white"; name = "주현절"; label = "주님의 수세주일";
+    } else if (same(transfig)) {
+      key = "white"; name = "주현절"; label = "산상변모주일";
     } else if (t < ash.getTime()) {
-      key = "green"; name = "주현절"; label = sun ? "주현절 후 주일" : name;
+      key = "green"; name = "주현절"; label = sun ? `주현절 후 ${ORD[Math.min(wk(baptism), 6)]} 주일` : "주현절 후";
     } else if (t < palm.getTime()) {
       key = "purple"; name = "사순절"; label = sun && t >= lent1.getTime() ? `사순절 ${ORD[wk(lent1)]} 주일` : name;
+    } else if (same(goodFri)) {
+      key = "black"; name = "고난주간"; label = "성금요일";
     } else if (t < E.getTime()) {
-      key = "red"; name = "고난주간"; label = t === palm.getTime() ? "종려주일" : name;
+      key = "red"; name = "고난주간"; label = same(palm) ? "종려주일" : name;
     } else if (t < pent.getTime()) {
-      key = "gold"; name = "부활절";
-      label = t === E.getTime() ? "부활주일" : sun ? `부활절 ${ORD[wk(E)]} 주일` : name;
-    } else if (t === pent.getTime()) {
-      key = "red"; name = "성령강림주일"; label = name;
+      key = "white"; name = "부활절"; label = same(E) ? "부활주일" : sun ? `부활절 ${ORD[wk(E)]} 주일` : name;
+    } else if (same(pent)) {
+      key = "red"; name = "성령강림절"; label = "성령강림주일";
+    } else if (same(trinity)) {
+      key = "white"; name = "성령강림절"; label = "삼위일체주일";
     } else {
-      key = "green"; name = ""; label = "";
+      key = "green"; name = "성령강림절 후"; label = sun ? "성령강림절 후 주일" : "";
     }
     return { key, name, label, ...SEASON_COLORS[key] };
   }
   function applySeason(iso, override) {
     const s = season(iso);
-    const c = SEASON_COLORS[override] || SEASON_COLORS[s.key];
-    const root = document.documentElement.style;
-    root.setProperty("--season", c.color);
-    root.setProperty("--season-tint", c.tint);
+    const k = SEASON_COLORS[override] ? (override === "gold" ? "white" : override) : s.key;
+    const c = SEASON_COLORS[k];
+    const html = document.documentElement;
+    html.style.setProperty("--season", c.color);
+    html.style.setProperty("--season-tint", c.tint);
+    html.style.setProperty("--cover-bg", c.coverBg);
+    html.style.setProperty("--cover-ink", c.coverInk);
+    html.dataset.season = k;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", c.color);
-    return { ...s, color: c.color, tint: c.tint };
+    if (meta) meta.setAttribute("content", k === "white" ? "#FBFAF8" : c.color);
+    return { ...s, key: k, color: c.color, tint: c.tint, coverBg: c.coverBg, coverInk: c.coverInk };
   }
 
   // =====================================================

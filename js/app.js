@@ -91,7 +91,7 @@
     const days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
     const dow = dt.getDay() === 0 ? "주일" : days[dt.getDay()];
     const seasonLabel = d.theme || state.season.label || state.season.name || "주일 예배";
-    const songs = (d.songs || []).length, news = (d.news || []).length, prayers = (d.prayers || []).filter(Boolean).length;
+    const prayers = (d.prayers || []).filter(Boolean).length;
     const pinned = (d.news || []).filter((n) => n.pin).slice(0, 2);
 
     let notice = "";
@@ -115,11 +115,11 @@
       ${d.welcome ? `<p class="welcome">${esc(d.welcome).replaceAll("\n", "<br>")}</p>` : ""}
 
       <ul class="toc">
-        ${item("order", "예배 순서", `${(d.order || []).length}개 순서`)}
+        ${item("order", "예배 순서", "순서 보기")}
         ${item("sermon", "말씀", s.ref ? esc(s.ref) : "")}
-        ${item("praise", "찬양", songs ? `<b>${songs}곡</b>` : "")}
-        ${item("news", "청년부 소식", news ? `<b>${news}건</b>` : "")}
-        ${prayers ? item("prayer", "기도제목", `${prayers}가지`) : ""}
+        ${item("praise", "찬양", "악보 보기")}
+        ${item("news", "청년부 소식", "소식 보기")}
+        ${prayers ? item("prayer", "기도제목", "기도제목 보기") : ""}
         ${item("archive", "지난 주보", "")}
       </ul>
 
@@ -197,14 +197,162 @@
       <div class="note">
         <textarea id="noteArea" aria-label="설교 노트" placeholder="마음에 남는 말씀을 적어보세요">${esc(saved)}</textarea>
         <p class="note__hint">이 휴대폰에만 저장되고, 다른 사람은 볼 수 없어요.</p>
+        <button class="noteSave" type="button" id="noteImgBtn">이미지로 저장하기</button>
       </div>
     `;
+    $("#noteImgBtn").addEventListener("click", () => saveNoteImage(row, d, $("#noteArea").value));
     const area = $("#noteArea");
     let t;
     area?.addEventListener("input", () => {
       clearTimeout(t);
       t = setTimeout(() => { try { localStorage.setItem(noteKey, area.value); } catch (e) {} }, 300);
     });
+  }
+
+
+  // ---------- 설교 노트 → 이미지 ----------
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    String(text).split("\n").forEach((para) => {
+      if (!para.trim()) { out.push(""); return; }
+      let line = "";
+      para.split(/(\s+)/).forEach((word) => {
+        if (!word) return;
+        const test = line + word;
+        if (ctx.measureText(test).width <= maxW) { line = test; return; }
+        if (line.trim()) { out.push(line.trimEnd()); line = ""; }
+        word = word.replace(/^\s+/, "");
+        // 한 단어가 너무 길면 글자 단위로 자르기
+        while (ctx.measureText(word).width > maxW) {
+          let i = 1;
+          while (i < word.length && ctx.measureText(word.slice(0, i + 1)).width <= maxW) i++;
+          out.push(word.slice(0, i));
+          word = word.slice(i);
+        }
+        line = word;
+      });
+      if (line.trim()) out.push(line.trimEnd());
+    });
+    return out;
+  }
+
+  async function renderNoteCanvas(row, d, note) {
+    const W = 1080, P = 96, maxW = W - P * 2;
+    const se = state.season;
+    const white = se.key === "white";
+    const s = d.sermon || {};
+    const display = '"Hahmlet", "Noto Serif KR", serif', sans = '"IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif';
+    try {
+      await Promise.all([
+        document.fonts.load(`300 150px ${display}`), document.fonts.load(`600 60px ${display}`),
+        document.fonts.load(`400 40px ${display}`), document.fonts.load(`500 30px ${sans}`),
+      ]);
+    } catch (e) {}
+
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("2d");
+    // 높이 계산
+    ctx.font = `600 62px ${display}`;
+    const titleLines = wrapLines(ctx, s.title || "설교 노트", maxW);
+    ctx.font = `400 40px ${display}`;
+    const noteLines = wrapLines(ctx, note.trim(), maxW);
+    const coverH = 430, titleLH = 86, noteLH = 72;
+    let H = coverH + 90 + titleLines.length * titleLH + 30 + 50 + 70 + noteLines.length * noteLH + 200;
+    H = Math.max(H, 1350);
+    c.width = W; c.height = H;
+
+    // 바탕
+    ctx.fillStyle = "#FBFAF8"; ctx.fillRect(0, 0, W, H);
+    // 표지
+    ctx.fillStyle = se.coverBg; ctx.fillRect(0, 0, W, coverH);
+    if (white) {
+      ctx.fillStyle = se.color; ctx.fillRect(0, 0, W, 10); ctx.fillRect(0, coverH - 2, W, 2); ctx.fillRect(0, coverH - 10, W, 2);
+    }
+    const ink = se.coverInk, accent = white ? se.color : ink;
+    const dt = new Date(row.service_date + "T00:00:00");
+    ctx.textBaseline = "alphabetic";
+    ctx.globalAlpha = white ? 1 : .85;
+    ctx.fillStyle = accent; ctx.font = `600 34px ${sans}`;
+    ctx.fillText(d.theme || se.label || se.name || "주일 예배", P, 128);
+    ctx.globalAlpha = 1;
+    ctx.font = `300 190px ${display}`;
+    const md = `${dt.getMonth() + 1}.${String(dt.getDate()).padStart(2, "0")}`;
+    ctx.fillText(md, P - 8, 330);
+    const mdW = ctx.measureText(md).width;
+    ctx.fillStyle = white ? "#5F5D5A" : ink; ctx.globalAlpha = white ? 1 : .85;
+    ctx.font = `500 32px ${sans}`;
+    ctx.fillText(String(dt.getFullYear()), P + mdW + 18, 290);
+    ctx.fillText(dt.getDay() === 0 ? "주일" : ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()] + "요일", P + mdW + 18, 332);
+    ctx.globalAlpha = 1;
+
+    // 제목
+    let y = coverH + 120;
+    ctx.fillStyle = "#1F1E1D"; ctx.font = `600 62px ${display}`;
+    titleLines.forEach((l) => { ctx.fillText(l, P, y); y += titleLH; });
+    // 본문 · 설교자
+    y += 4;
+    ctx.font = `500 32px ${sans}`;
+    const meta = [s.ref, s.preacher].filter(Boolean).join("   ");
+    if (meta) { ctx.fillStyle = se.color; ctx.fillText(s.ref || "", P, y); if (s.preacher) { ctx.fillStyle = "#5F5D5A"; ctx.fillText(s.preacher, P + (s.ref ? ctx.measureText(s.ref + "    ").width : 0), y); } y += 30; }
+    // 구분선
+    y += 34;
+    ctx.fillStyle = "#1F1E1D"; ctx.fillRect(P, y, maxW, 3);
+    y += 92;
+    // 노트
+    ctx.fillStyle = "#1F1E1D"; ctx.font = `400 40px ${display}`;
+    noteLines.forEach((l) => { ctx.fillText(l, P, y); y += noteLH; });
+    // 꼬리
+    ctx.fillStyle = "#97948F"; ctx.font = `500 28px ${sans}`;
+    ctx.fillText(`${CFG.CHURCH_NAME || "금촌교회 청년부"} · 나의 설교 노트`, P, H - 80);
+    ctx.fillStyle = se.color; ctx.fillRect(W - P - 40, H - 98, 40, 20);
+    return c;
+  }
+
+  function ensureNoteModal() {
+    let m = $("#noteModal");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "noteModal"; m.className = "noteModal"; m.hidden = true;
+    m.innerHTML = `<div class="noteModal__inner">
+      <div class="noteModal__img"><img id="noteImg" alt="설교 노트 이미지"></div>
+      <p class="noteModal__hint">이미지를 길게 눌러도 사진으로 저장할 수 있어요.</p>
+      <div class="noteModal__btns">
+        <button type="button" class="noteModal__close" id="noteClose">닫기</button>
+        <button type="button" class="noteModal__save" id="noteShare">저장하기</button>
+      </div></div>`;
+    document.body.appendChild(m);
+    $("#noteClose").addEventListener("click", () => { m.hidden = true; document.body.classList.remove("is-locked"); });
+    return m;
+  }
+
+  async function saveNoteImage(row, d, note) {
+    if (!note.trim()) { toast("노트를 먼저 적어주세요"); $("#noteArea")?.focus(); return; }
+    const btn = $("#noteImgBtn");
+    btn.disabled = true; btn.textContent = "이미지 만드는 중";
+    try {
+      const canvas = await renderNoteCanvas(row, d, note);
+      const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
+      const fileName = `설교노트_${row.service_date}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+      const url = URL.createObjectURL(blob);
+      const m = ensureNoteModal();
+      $("#noteImg").src = url;
+      m.hidden = false;
+      document.body.classList.add("is-locked");
+      $("#noteShare").onclick = async () => {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: "설교 노트" }); return; } catch (e) { if (e.name === "AbortError") return; }
+        }
+        const a = document.createElement("a");
+        a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+        toast("이미지를 저장했어요");
+      };
+    } catch (e) {
+      console.error(e);
+      toast("이미지를 만들지 못했어요. 다시 눌러주세요.");
+    } finally {
+      btn.disabled = false; btn.textContent = "이미지로 저장하기";
+    }
   }
 
   // ---------- 찬양 ----------
@@ -237,13 +385,9 @@
         <h1 class="pageTitle">찬양</h1>
         <p class="pageDesc">악보를 누르면 크게 볼 수 있어요.</p>
       </div>
-      ${songs.length > 1 ? `<ol class="setlist">${songs.map((s, i) => `<li><button type="button" data-song="${i}"><span class="setlist__n">${i + 1}</span><span class="setlist__t">${esc(s.title || "찬양")}</span>${s.note ? `<span class="setlist__m">${esc(s.note)}</span>` : ""}</button></li>`).join("")}</ol>` : ""}
       ${body || `<div class="empty">이번 주 찬양이 아직 올라오지 않았어요.</div>`}
     `;
     $$('[data-view="praise"] [data-img]').forEach((b) => b.addEventListener("click", () => openViewer(+b.dataset.img)));
-    $$('[data-view="praise"] [data-song]').forEach((a) => a.addEventListener("click", () => {
-      $("#song-" + a.dataset.song)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }));
   }
 
   // ---------- 소식 ----------
