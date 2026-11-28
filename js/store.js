@@ -212,6 +212,7 @@
   // =====================================================
   const Store = {
     mode: USE_SB ? "supabase" : "demo",
+    sb,
     CREED,
     emptyBulletin,
     todayISO,
