@@ -91,7 +91,7 @@
     const days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
     const dow = dt.getDay() === 0 ? "주일" : days[dt.getDay()];
     const seasonLabel = d.theme || state.season.label || state.season.name || "주일 예배";
-    const songs = (d.songs || []).length, news = (d.news || []).length, prayers = (d.prayers || []).filter(Boolean).length;
+    const prayers = (d.prayers || []).filter(Boolean).length;
     const pinned = (d.news || []).filter((n) => n.pin).slice(0, 2);
 
     let notice = "";
@@ -115,11 +115,11 @@
       ${d.welcome ? `<p class="welcome">${esc(d.welcome).replaceAll("\n", "<br>")}</p>` : ""}
 
       <ul class="toc">
-        ${item("order", "예배 순서", `${(d.order || []).length}개 순서`)}
+        ${item("order", "예배 순서", "순서 보기")}
         ${item("sermon", "말씀", s.ref ? esc(s.ref) : "")}
-        ${item("praise", "찬양", songs ? `<b>${songs}곡</b>` : "")}
-        ${item("news", "청년부 소식", news ? `<b>${news}건</b>` : "")}
-        ${prayers ? item("prayer", "기도제목", `${prayers}가지`) : ""}
+        ${item("praise", "찬양", "악보 보기")}
+        ${item("news", "청년부 소식", "소식 보기")}
+        ${prayers ? item("prayer", "기도제목", "기도제목 보기") : ""}
         ${item("archive", "지난 주보", "")}
       </ul>
 
@@ -237,13 +237,9 @@
         <h1 class="pageTitle">찬양</h1>
         <p class="pageDesc">악보를 누르면 크게 볼 수 있어요.</p>
       </div>
-      ${songs.length > 1 ? `<ol class="setlist">${songs.map((s, i) => `<li><button type="button" data-song="${i}"><span class="setlist__n">${i + 1}</span><span class="setlist__t">${esc(s.title || "찬양")}</span>${s.note ? `<span class="setlist__m">${esc(s.note)}</span>` : ""}</button></li>`).join("")}</ol>` : ""}
       ${body || `<div class="empty">이번 주 찬양이 아직 올라오지 않았어요.</div>`}
     `;
     $$('[data-view="praise"] [data-img]').forEach((b) => b.addEventListener("click", () => openViewer(+b.dataset.img)));
-    $$('[data-view="praise"] [data-song]').forEach((a) => a.addEventListener("click", () => {
-      $("#song-" + a.dataset.song)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }));
   }
 
   // ---------- 소식 ----------
