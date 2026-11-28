@@ -103,3 +103,12 @@
 .history>summary{cursor:pointer;font-weight:700;color:var(--sub);font-size:14px;list-style:none;padding:6px 4px}
 .history>summary::-webkit-details-marker{display:none}
 .history .stageCard{margin-top:10px}
+
+/* 최종 선출 현황 */
+.finalCard{background:linear-gradient(180deg,#FFFBF2,var(--card));border-color:#E4D3B1;margin-bottom:12px}
+.finalList{display:grid;gap:8px;margin-top:8px}
+.finalRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.finalRow span{font-weight:800;color:var(--sub);font-size:14.5px}
+.finalRow b{font-family:var(--serif);font-size:20px}
+.finalRow em{font-style:normal;font-size:13.5px;font-weight:700;color:#A0711F;text-align:right}
+.revote{display:grid;gap:8px;margin-top:12px}

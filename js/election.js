@@ -105,6 +105,19 @@
       await sb.from("votes").delete().neq("round", "");
     },
 
+    // 지금까지의 임원 투표 결과를 모아 직책별 확정자 계산 (재투표 결과가 덮어씀)
+    finalOfficers(results) {
+      const final = {};
+      (results || []).filter((r) => r.type === "officers").forEach((r) => {
+        r.positions.forEach((p) => {
+          if (p.winners.length === 1) final[p.position] = { name: p.winners[0], tie: false };
+          else if (p.winners.length > 1) final[p.position] = { name: "", tie: true, names: p.winners };
+          else if (!final[p.position]) final[p.position] = { name: "", tie: false };
+        });
+      });
+      return final;
+    },
+
     // ---------- 집계 ----------
     tallyAgenda(state, votes) {
       const c = { yes: 0, no: 0, abstain: 0 };
@@ -121,7 +134,7 @@
         at: new Date().toISOString(),
       };
     },
-    tallyOfficers(state, votes) {
+    tallyOfficers(state, votes, label) {
       const positions = state.positions.map((p) => {
         const counts = {};
         state.candidates.forEach((n) => (counts[n] = 0));
@@ -139,7 +152,7 @@
       const firsts = {};
       positions.forEach((p) => p.winners.length === 1 && (firsts[p.winners[0]] = (firsts[p.winners[0]] || 0) + 1));
       const doubled = Object.keys(firsts).filter((n) => firsts[n] > 1);
-      return { type: "officers", positions, total: votes.length, doubled, at: new Date().toISOString() };
+      return { type: "officers", label: label || "", positions, total: votes.length, doubled, at: new Date().toISOString() };
     },
   };
 
@@ -151,6 +164,19 @@
     return `<div class="bar ${cls || ""}"><div class="bar__top"><span>${esc(label)}</span><span>${n}표</span></div>
       <div class="bar__track"><div class="bar__fill" style="width:${pct}%"></div></div></div>`;
   }
+  Election.finalHTML = function (results) {
+    const f = Election.finalOfficers(results);
+    const keys = Object.keys(f);
+    if (!keys.length) return "";
+    return `<div class="stageCard finalCard">
+      <p class="stageCard__eyebrow">최종 선출 현황</p>
+      <div class="finalList">${keys.map((k) => `<div class="finalRow">
+        <span>${esc(k)}</span>
+        ${f[k].name ? `<b>${esc(f[k].name)}</b>` : f[k].tie ? `<em>재투표 필요 (${f[k].names.map(esc).join(", ")})</em>` : `<em>미정</em>`}
+      </div>`).join("")}</div>
+    </div>`;
+  };
+
   Election.resultHTML = function (r) {
     if (!r) return "";
     if (r.type === "agenda") {
@@ -180,7 +206,7 @@
       </div>`;
     }).join("");
     return `<div class="stageCard result">
-      <p class="stageCard__eyebrow">임원 선출 결과</p>
+      <p class="stageCard__eyebrow">${r.label ? esc(r.label) + " 결과" : "임원 선출 결과"}</p>
       <h3 class="stageCard__title">총 ${r.total}명 투표</h3>
       ${r.doubled.length ? `<div class="warn">${r.doubled.map(esc).join(", ")} 님이 여러 직책에서 1위예요. 진행자 안내에 따라 정리할게요.</div>` : ""}
       <div style="margin-top:8px">${blocks}</div>

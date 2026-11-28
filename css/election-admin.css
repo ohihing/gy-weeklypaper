@@ -23,3 +23,4 @@
 #qrImg svg,#qrImg img{width:100%;height:auto;display:block}
 .qr__url{font-size:13px;color:var(--sub);word-break:break-all;margin:12px 0 2px}
 .qr__hint{font-size:15px;font-weight:700;margin:6px 0 16px}
+.revoteBox{border-color:#E4D3B1;background:#FFFBF2}

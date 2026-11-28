@@ -83,7 +83,7 @@
       st.innerHTML = officersHTML(s);
       bindOfficers(s);
     } else if (s.stage === "result" && latest) {
-      st.innerHTML = Election.resultHTML(latest);
+      st.innerHTML = (latest.type === "officers" ? Election.finalHTML(s.results) : "") + Election.resultHTML(latest);
     } else {
       st.innerHTML = `<div class="stageCard waiting">
         <div class="waiting__icon">🙏</div>
@@ -137,7 +137,7 @@
     const r = s.officersRound;
     const pick = picks[r] || (picks[r] = {});
     return `<div class="stageCard">
-      <p class="stageCard__eyebrow">임원 선출 투표</p>
+      <p class="stageCard__eyebrow">${esc(s.officersLabel || "임원 선출 투표")}</p>
       <h3 class="stageCard__title">직책마다 한 명씩 체크해 주세요</h3>
       <p class="stageCard__desc">한 사람은 한 직책에만 체크할 수 있어요.</p>
       <div class="ballot"><table>

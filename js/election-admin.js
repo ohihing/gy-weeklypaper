@@ -98,8 +98,19 @@
     $("#startOfficers").disabled = S.stage === "officers";
     $("#closeOfficers").disabled = S.stage !== "officers";
     const res = S.results.slice().reverse();
-    $("#resultBox").innerHTML = res.length
-      ? `<div class="resHead">투표 결과 (최신순)</div>${res.map(Election.resultHTML).join("")}` : "";
+    const fin = Election.finalOfficers(S.results);
+    const ties = S.stage === "officers" ? [] :
+      Object.keys(fin).filter((k) => fin[k].tie).map((k) => ({ position: k, winners: fin[k].names }));
+    $("#resultBox").innerHTML = res.length ? `
+      <div class="resHead">투표 결과</div>
+      ${ties.length ? `<div class="box revoteBox">
+        <b>동점이 나왔어요</b>
+        <p class="help" style="margin:4px 0 0">확정된 직책은 그대로 두고, 동점 직책만 동점자끼리 다시 투표해요.</p>
+        <div class="revote">${ties.map((p) => `<button class="btn btn--primary" type="button" data-revote="${esc(p.position)}">${esc(p.position)} 재투표 시작 · ${p.winners.map(esc).join(", ")}</button>`).join("")}</div>
+      </div>` : ""}
+      ${Election.finalHTML(S.results)}
+      ${res.map(Election.resultHTML).join("")}` : "";
+    $$("[data-revote]").forEach((b) => b.addEventListener("click", () => startRevote(b.dataset.revote)));
   }
 
   // 실시간 투표 수
@@ -155,15 +166,39 @@
     if (S.candidates.length < 1) return toast("후보를 한 명 이상 넣어주세요.", true);
     if (!confirm(`임원 투표를 시작할까요?\n\n직책: ${S.positions.join(", ")}\n후보: ${S.candidates.join(", ")}`)) return;
     S.officersRound = Election.newRound("officers");
+    S.officersLabel = "";
     S.stage = "officers";
     push("임원 투표를 시작했어요");
   });
+
+  // 동점 직책만 재투표
+  function startRevote(position) {
+    const fin = Election.finalOfficers(S.results);
+    if (!fin[position]?.tie) return;
+    let cands = fin[position].names.slice();
+    // 이미 다른 직책에 확정된 사람
+    const elected = Object.keys(fin).filter((k) => k !== position && fin[k].name).map((k) => fin[k].name);
+    const overlap = cands.filter((n) => elected.includes(n));
+    if (overlap.length && cands.length - overlap.length >= 1 &&
+        confirm(`${overlap.join(", ")} 님은 이미 다른 직책에 선출됐어요.\n${position} 재투표 후보에서 뺄까요?\n\n[확인] 빼기   [취소] 그대로 포함`)) {
+      cands = cands.filter((n) => !elected.includes(n));
+    }
+    if (!confirm(`${position} 재투표를 시작할까요?\n\n후보: ${cands.join(", ")}\n(확정된 다른 직책은 그대로 유지돼요)`)) return;
+    S.positions = [position];
+    S.candidates = cands;
+    $("#fPos").value = S.positions.join(",");
+    $("#fCand").value = S.candidates.join("\n");
+    S.officersRound = Election.newRound("officers");
+    S.officersLabel = `${position} 재투표`;
+    S.stage = "officers";
+    push(`${position} 재투표를 시작했어요`);
+  }
   $("#closeOfficers").addEventListener("click", async () => {
     if (!confirm("임원 투표를 마감하고 결과를 공개할까요?")) return;
     readForm();
     try {
       const votes = await Election.listVotes(S.officersRound);
-      S.results.push(Election.tallyOfficers(S, votes));
+      S.results.push(Election.tallyOfficers(S, votes, S.officersLabel || ""));
       S.stage = "result";
       await push("결과를 공개했어요");
     } catch (e) { toast("집계 실패: " + e.message, true); }
