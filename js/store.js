@@ -72,6 +72,7 @@
       order: [
         { title: "예배의 시작", leader: "다같이", desc: "사도신경", link: "", fold_title: "사도신경 전문 보기", fold_text: CREED, show_verses: false },
         { title: "찬양", leader: "인도자", desc: "", link: "praise", fold_title: "", fold_text: "", show_verses: false },
+        { title: "기도", leader: "", desc: "", link: "", fold_title: "", fold_text: "", show_verses: false },
         { title: "성경봉독", leader: "다같이", desc: "사도행전 19장 11~20절", link: "", fold_title: "", fold_text: "", show_verses: true },
         { title: "말씀", leader: "심광일 목사님", desc: "“하나님의 능력, 예수 그리스도”", link: "sermon", fold_title: "", fold_text: "", show_verses: false },
         { title: "축도", leader: "심광일 목사님", desc: "", link: "", fold_title: "", fold_text: "", show_verses: false },

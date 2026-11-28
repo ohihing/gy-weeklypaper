@@ -52,6 +52,7 @@
     return [
       { ...blankOrder(), title: "예배의 시작", leader: "다같이", desc: "사도신경", fold_title: "사도신경 전문 보기", fold_text: Store.CREED },
       { ...blankOrder(), title: "찬양", leader: "인도자", link: "praise" },
+      { ...blankOrder(), title: "기도", leader: "" },
       { ...blankOrder(), title: "성경봉독", leader: "다같이", show_verses: true },
       { ...blankOrder(), title: "말씀", leader: "", link: "sermon" },
       { ...blankOrder(), title: "축도", leader: "" },
@@ -326,10 +327,10 @@
         ${itemHead(i, arr.length, it.title, "새 순서")}
         <div class="item__body">
           <div class="grid2">
-            <label class="field"><span>순서 이름</span><input type="text" data-bind="order.${i}.title" data-label value="${esc(it.title)}" placeholder="예) 찬양, 대표기도"></label>
-            <label class="field"><span>인도 / 담당</span><input type="text" data-bind="order.${i}.leader" value="${esc(it.leader)}" placeholder="예) 다같이, 홍길동 청년"></label>
+            <label class="field"><span>순서 이름</span><input type="text" data-bind="order.${i}.title" data-label value="${esc(it.title)}"></label>
+            <label class="field"><span>인도 / 담당</span><input type="text" data-bind="order.${i}.leader" value="${esc(it.leader)}"></label>
           </div>
-          <label class="field"><span>설명 <em>선택</em></span><input type="text" data-bind="order.${i}.desc" value="${esc(it.desc)}" placeholder="예) 사도행전 19장 11~20절"></label>
+          <label class="field"><span>설명 <em>선택</em></span><input type="text" data-bind="order.${i}.desc" value="${esc(it.desc)}"></label>
           <div class="grid2">
             <label class="field"><span>연결 버튼</span>
               <select data-bind="order.${i}.link">
@@ -344,8 +345,8 @@
           <details class="more" ${it.fold_text ? "open" : ""}>
             <summary>접었다 펴는 내용 (사도신경, 교독문, 신앙고백 등)</summary>
             <div>
-              <label class="field"><span>버튼 글자</span><input type="text" data-bind="order.${i}.fold_title" value="${esc(it.fold_title)}" placeholder="예) 사도신경 전문 보기"></label>
-              <label class="field"><span>내용</span><textarea rows="5" data-bind="order.${i}.fold_text" placeholder="펼쳤을 때 보일 내용">${esc(it.fold_text)}</textarea></label>
+              <label class="field"><span>버튼 글자</span><input type="text" data-bind="order.${i}.fold_title" value="${esc(it.fold_title)}"></label>
+              <label class="field"><span>내용</span><textarea rows="5" data-bind="order.${i}.fold_text">${esc(it.fold_text)}</textarea></label>
             </div>
           </details>
         </div>
@@ -357,11 +358,6 @@
     setDirty(); renderOrder();
     $("#orderList .item:last-child input")?.focus();
   });
-  $("#addCreed").addEventListener("click", () => {
-    S.cur.data.order.push({ ...blankOrder(), title: "신앙고백", leader: "다같이", desc: "사도신경", fold_title: "사도신경 전문 보기", fold_text: Store.CREED });
-    setDirty(); renderOrder();
-  });
-
   // ---------- 찬양 ----------
   function renderSongs() {
     const arr = S.cur.data.songs;
@@ -371,8 +367,8 @@
         ${itemHead(i, arr.length, s.title, "새 찬양")}
         <div class="item__body">
           <div class="grid2">
-            <label class="field"><span>곡 제목</span><input type="text" data-bind="songs.${i}.title" data-label value="${esc(s.title)}" placeholder="예) 주 발 앞에 나 엎드려"></label>
-            <label class="field"><span>메모 <em>선택</em></span><input type="text" data-bind="songs.${i}.note" value="${esc(s.note)}" placeholder="예) 찬송가 310장, G키"></label>
+            <label class="field"><span>곡 제목</span><input type="text" data-bind="songs.${i}.title" data-label value="${esc(s.title)}"></label>
+            <label class="field"><span>메모 <em>선택</em></span><input type="text" data-bind="songs.${i}.note" value="${esc(s.note)}"></label>
           </div>
           <div class="thumbs">
             ${(s.images || []).map((im, j) => `
@@ -495,19 +491,19 @@
       <div class="item" data-i="${i}">
         ${itemHead(i, arr.length, n.title, "새 소식")}
         <div class="item__body">
-          <label class="field"><span>제목</span><input type="text" data-bind="news.${i}.title" data-label value="${esc(n.title)}" placeholder="예) 12월 청년부 수련회 신청"></label>
-          <label class="field"><span>내용</span><textarea rows="4" data-bind="news.${i}.body" placeholder="자세한 안내 (줄바꿈 그대로 보여요)">${esc(n.body)}</textarea></label>
+          <label class="field"><span>제목</span><input type="text" data-bind="news.${i}.title" data-label value="${esc(n.title)}"></label>
+          <label class="field"><span>내용</span><textarea rows="4" data-bind="news.${i}.body">${esc(n.body)}</textarea></label>
           <div class="grid2">
-            <label class="field"><span>분류 <em>선택</em></span><input type="text" list="tagList" data-bind="news.${i}.tag" value="${esc(n.tag)}" placeholder="공지 / 행사 / 모집"></label>
-            <label class="field"><span>날짜·시간 <em>선택</em></span><input type="text" data-bind="news.${i}.date" value="${esc(n.date)}" placeholder="예) 12/6(토) 오후 2시"></label>
+            <label class="field"><span>분류 <em>선택</em></span><input type="text" list="tagList" data-bind="news.${i}.tag" value="${esc(n.tag)}"></label>
+            <label class="field"><span>날짜·시간 <em>선택</em></span><input type="text" data-bind="news.${i}.date" value="${esc(n.date)}"></label>
           </div>
           <label class="inlineCheck"><input type="checkbox" data-bind="news.${i}.pin" ${n.pin ? "checked" : ""}> 📌 중요 — 홈 화면에도 보이기</label>
           <details class="more" ${(n.link || n.image) ? "open" : ""}>
             <summary>신청 링크 · 포스터 이미지</summary>
             <div>
               <div class="grid2">
-                <label class="field"><span>링크 주소</span><input type="url" data-bind="news.${i}.link" value="${esc(n.link)}" placeholder="https://forms.gle/..."></label>
-                <label class="field"><span>버튼 글자</span><input type="text" data-bind="news.${i}.link_label" value="${esc(n.link_label)}" placeholder="신청하기"></label>
+                <label class="field"><span>링크 주소</span><input type="url" data-bind="news.${i}.link" value="${esc(n.link)}"></label>
+                <label class="field"><span>버튼 글자</span><input type="text" data-bind="news.${i}.link_label" value="${esc(n.link_label)}"></label>
               </div>
               <div class="field"><span>포스터 / 이미지</span>
                 <div class="newsImg">
@@ -554,8 +550,8 @@
         ${itemHead(i, arr.length, s.role, "섬김")}
         <div class="item__body">
           <div class="grid2">
-            <label class="field"><span>역할</span><input type="text" data-bind="servers.${i}.role" data-label value="${esc(s.role)}" placeholder="예) 찬양 인도"></label>
-            <label class="field"><span>이름</span><input type="text" data-bind="servers.${i}.names" value="${esc(s.names)}" placeholder="예) 홍길동, 김철수"></label>
+            <label class="field"><span>역할</span><input type="text" data-bind="servers.${i}.role" data-label value="${esc(s.role)}"></label>
+            <label class="field"><span>이름</span><input type="text" data-bind="servers.${i}.names" value="${esc(s.names)}"></label>
           </div>
         </div>
       </div>`).join("");

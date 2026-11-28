@@ -35,7 +35,7 @@ code{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px;font-size:.92e
 .linkish{background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-weight:700}
 
 /* 입력 */
-.field{display:grid;gap:6px;margin-bottom:14px}
+.field{display:grid;gap:6px;margin-bottom:14px;align-content:start}
 .field:last-child{margin-bottom:0}
 .field>span{font-size:13.5px;font-weight:700;color:var(--sub)}
 .field>span em{font-style:normal;font-weight:500;color:var(--muted);margin-left:4px;font-size:12.5px}
@@ -46,7 +46,9 @@ code{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px;font-size:.92e
 .field textarea{resize:vertical;line-height:1.65}
 .field input:focus,.field select:focus,.field textarea:focus,.picker select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .field--inline{grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:14px}
+.grid2>.field{margin-bottom:0}
+.grid2:last-child{margin-bottom:0}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}}
 .help{font-size:13px;color:var(--muted);margin:0 2px 12px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;cursor:pointer}

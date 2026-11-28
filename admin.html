@@ -91,11 +91,11 @@
             <div class="box">
               <label class="field">
                 <span>이번 주 부제 <em>선택</em></span>
-                <input type="text" data-bind="theme" placeholder="예) 대림절 첫째 주일 / 청년부 수련회 주일" />
+                <input type="text" data-bind="theme" />
               </label>
               <label class="field">
                 <span>환영 인사</span>
-                <textarea rows="3" data-bind="welcome" placeholder="환영합니다.&#10;금촌교회 청년부입니다."></textarea>
+                <textarea rows="3" data-bind="welcome"></textarea>
               </label>
             </div>
             <div class="box box--danger">
@@ -113,7 +113,6 @@
             <div class="list" id="orderList"></div>
             <div class="addRow">
               <button class="btn btn--line" type="button" id="addOrder">+ 순서 추가</button>
-              <button class="btn btn--line" type="button" id="addCreed">+ 사도신경 순서 추가</button>
             </div>
           </section>
 
@@ -122,32 +121,32 @@
             <div class="box">
               <label class="field">
                 <span>설교 제목</span>
-                <input type="text" data-bind="sermon.title" placeholder="예) 하나님의 능력, 예수 그리스도" />
+                <input type="text" data-bind="sermon.title" />
               </label>
               <div class="grid2">
                 <label class="field">
                   <span>설교자</span>
-                  <input type="text" data-bind="sermon.preacher" placeholder="예) 심광일 목사님" />
+                  <input type="text" data-bind="sermon.preacher" />
                 </label>
                 <label class="field">
                   <span>본문</span>
-                  <input type="text" data-bind="sermon.ref" placeholder="예) 사도행전 19장 11~20절" />
+                  <input type="text" data-bind="sermon.ref" />
                 </label>
               </div>
               <label class="field">
                 <span>본문 말씀 <em>한 줄에 한 절씩</em></span>
-                <textarea rows="8" data-lines="sermon.verses" placeholder="11. 하나님이 바울의 손으로 놀라운 능력을 행하게 하시니&#10;12. 심지어 사람들이 ..."></textarea>
+                <textarea rows="8" data-lines="sermon.verses"></textarea>
               </label>
               <p class="help">맨 앞에 절 번호(11. 12. …)를 쓰면 예쁘게 정리돼서 보여요. 예배 순서의 ‘성경봉독’에서 ‘본문 펼치기’를 켜면 거기에도 보여요.</p>
             </div>
             <div class="box">
               <label class="field">
                 <span>말씀 요약 <em>선택</em></span>
-                <textarea rows="5" data-bind="sermon.summary" placeholder="설교 요약이나 핵심 메시지 (예배 후에 채워도 돼요)"></textarea>
+                <textarea rows="5" data-bind="sermon.summary"></textarea>
               </label>
               <label class="field">
                 <span>목장 나눔 질문 <em>한 줄에 하나씩</em></span>
-                <textarea rows="4" data-lines="sermon.questions" placeholder="이번 주 말씀에서 가장 마음에 남은 구절은?&#10;한 주 동안 실천할 한 가지는?"></textarea>
+                <textarea rows="4" data-lines="sermon.questions"></textarea>
               </label>
             </div>
           </section>
@@ -179,7 +178,7 @@
             <div class="box">
               <label class="field">
                 <span>공동체 기도제목 <em>한 줄에 하나씩</em></span>
-                <textarea rows="6" data-lines="prayers" placeholder="청년부 공동체가 말씀 위에 바로 서도록&#10;새가족들이 잘 정착하도록"></textarea>
+                <textarea rows="6" data-lines="prayers"></textarea>
               </label>
             </div>
             <h3 class="subhead">이번 주 섬기는 사람들</h3>

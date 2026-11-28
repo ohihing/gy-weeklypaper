@@ -140,7 +140,6 @@
     const verses = d.sermon?.verses || [];
     const items = (d.order || []).map((it, i) => `
       <li class="tl">
-        <span class="tl__num">${i + 1}</span>
         <div class="tl__card">
           <div class="tl__head">
             <h3 class="tl__title">${esc(it.title)}</h3>

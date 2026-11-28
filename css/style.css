@@ -207,18 +207,8 @@ button{font:inherit;color:inherit}
 .stack{display:grid;gap:12px}
 
 /* ---------- 예배 순서 (타임라인) ---------- */
-.timeline{position:relative;list-style:none;margin:0;padding:0}
-.timeline::before{
-  content:"";position:absolute;left:15px;top:22px;bottom:22px;width:2px;
-  background:repeating-linear-gradient(var(--line2) 0 4px, transparent 4px 9px);
-}
-.tl{position:relative;padding-left:46px;margin-bottom:12px}
-.tl__num{
-  position:absolute;left:0;top:16px;
-  width:32px;height:32px;border-radius:50%;
-  background:var(--paper);border:2px solid var(--accent);color:var(--accent);
-  display:grid;place-items:center;font-size:13px;font-weight:800;
-}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tl{margin:0}
 .tl__card{
   background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
   padding:16px 18px;box-shadow:var(--shadow-sm);
