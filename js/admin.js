@@ -236,6 +236,7 @@
     $("#fDate").value = S.cur.service_date;
     $("#fPublished").checked = !!S.cur.published;
     updatePubLabel();
+    paintSeason();
     $$("#panels [data-bind]").forEach((el) => {
       if (el.closest(".list")) return;
       el.value = getPath(S.cur.data, el.dataset.bind) ?? "";
@@ -249,11 +250,15 @@
     renderNews();
     renderServers();
   }
+  function paintSeason() {
+    if (S.cur) Store.applySeason(S.cur.service_date, S.cur.data.color);
+  }
   function updatePubLabel() {
     $("#pubLabel").textContent = $("#fPublished").checked ? "공개 중" : "비공개";
   }
 
-  $("#fDate").addEventListener("change", (e) => { S.cur.service_date = e.target.value; setDirty(); });
+  $("#fDate").addEventListener("change", (e) => { S.cur.service_date = e.target.value; paintSeason(); setDirty(); });
+  $("#fColor").addEventListener("change", () => setTimeout(paintSeason));
   $("#fPublished").addEventListener("change", (e) => { S.cur.published = e.target.checked; updatePubLabel(); setDirty(); });
 
   // 입력값 → 데이터 (모든 입력칸 공통)

@@ -6,14 +6,13 @@
   <title>주보 관리 · 금촌교회 청년부</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#F5F1E8" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body>
   <!-- 로그인 -->
   <section class="login" id="loginView" hidden>
     <form class="login__card" id="loginForm">
-      <div class="login__mark">✝</div>
       <h1>주보 관리</h1>
       <p class="login__sub" id="loginSub">관리자 계정으로 로그인해 주세요.</p>
       <label class="field">
@@ -90,8 +89,18 @@
           <section class="panel is-active" data-panel="basic">
             <div class="box">
               <label class="field">
-                <span>이번 주 부제 <em>선택</em></span>
+                <span>이번 주 부제 <em>비워두면 절기 이름이 들어가요 (예: 대림절 첫째 주일)</em></span>
                 <input type="text" data-bind="theme" />
+              </label>
+              <label class="field">
+                <span>주보 색 <em>자동으로 두면 교회력 절기에 맞춰 바뀌어요</em></span>
+                <select data-bind="color" id="fColor">
+                  <option value="">자동 (교회력)</option>
+                  <option value="purple">보라 (대림절 · 사순절)</option>
+                  <option value="gold">금색 (성탄절 · 부활절)</option>
+                  <option value="green">초록 (주현절 · 평상시)</option>
+                  <option value="red">빨강 (성령강림 · 고난주간)</option>
+                </select>
               </label>
               <label class="field">
                 <span>환영 인사</span>

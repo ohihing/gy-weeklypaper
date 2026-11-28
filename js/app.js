@@ -26,9 +26,9 @@
     archive: '<svg viewBox="0 0 24 24"><path d="M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zm-1-3h18v3H3zm7 7h4"/></svg>',
   };
   const LINK_LABEL = {
-    sermon: "말씀 · 나눔 질문 보기",
-    praise: "이번 주 찬양 악보 보기",
-    news: "이번 주 청년부 소식 보기",
+    sermon: "말씀과 나눔 질문 보기",
+    praise: "찬양 악보 보기",
+    news: "청년부 소식 보기",
     prayer: "기도제목 보기",
   };
 
@@ -64,13 +64,15 @@
   function renderAll() {
     const row = state.row;
     if (!row) {
+      Store.applySeason(Store.todayISO());
       $('[data-view="home"]').innerHTML = `
-        <div class="pageHead"><p class="eyebrow">Bulletin</p><h1 class="pageTitle">${esc(CFG.SITE_TITLE || "온라인 주보")}</h1></div>
+        <div class="pageHead"><h1 class="pageTitle">${esc(CFG.SITE_TITLE || "온라인 주보")}</h1></div>
         <div class="empty">${state.error ? "주보를 불러오지 못했어요.<br>잠시 후 다시 열어주세요." : "아직 올라온 주보가 없어요."}</div>`;
       $$(".view").forEach((v) => { if (v.dataset.view !== "home") v.innerHTML = ""; });
       return;
     }
     const d = row.data;
+    state.season = Store.applySeason(row.service_date, d.color);
     document.title = `${Store.formatKDate(row.service_date, false)} · ${CFG.CHURCH_NAME || ""} 주보`;
     renderHome(row, d);
     renderOrder(d);
@@ -82,103 +84,94 @@
   }
 
   // ---------- 홈 ----------
+  const chev = '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
   function renderHome(row, d) {
     const s = d.sermon || {};
-    const songCount = (d.songs || []).length;
-    const newsCount = (d.news || []).length;
+    const dt = new Date(row.service_date + "T00:00:00");
+    const days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+    const dow = dt.getDay() === 0 ? "주일" : days[dt.getDay()];
+    const seasonLabel = d.theme || state.season.label || state.season.name || "주일 예배";
+    const songs = (d.songs || []).length, news = (d.news || []).length, prayers = (d.prayers || []).filter(Boolean).length;
     const pinned = (d.news || []).filter((n) => n.pin).slice(0, 2);
 
     let notice = "";
-    if (state.isPreview) {
-      notice = `<div class="oldBanner">👀 미리보기 화면이에요 ${row.published ? "" : "(아직 비공개)"}<a href="./">실제 주보로</a></div>`;
-    } else if (!state.isLatest) {
-      notice = `<div class="oldBanner">지난 주보를 보고 있어요<a href="./">최신 주보 보기 →</a></div>`;
-    }
+    if (state.isPreview) notice = `<div class="oldBanner"><span>미리보기 화면이에요${row.published ? "" : " (아직 공개 전)"}</span><a href="./">실제 주보 보기</a></div>`;
+    else if (!state.isLatest) notice = `<div class="oldBanner"><span>지난 주보를 보고 있어요</span><a href="./">이번 주 주보 보기</a></div>`;
+
+    const item = (view, name, meta) => `<li><a href="#${view}"><span class="toc__name">${name}</span><span class="toc__meta">${meta}</span>${chev}</a></li>`;
 
     $('[data-view="home"]').innerHTML = `
+      <section class="cover">
+        <div class="cover__season">${esc(seasonLabel)}</div>
+        <div class="cover__date">
+          <span class="cover__md">${dt.getMonth() + 1}.${String(dt.getDate()).padStart(2, "0")}</span>
+          <span class="cover__dow">${dt.getFullYear()}<br>${dow}</span>
+        </div>
+        <div class="cover__rule"></div>
+        <h1 class="cover__title">${s.title ? esc(s.title) : "이번 주 주보"}</h1>
+        ${(s.ref || s.preacher) ? `<p class="cover__meta">${s.ref ? `<span>${esc(s.ref)}</span>` : ""}${s.preacher ? `<span>${esc(s.preacher)}</span>` : ""}</p>` : ""}
+      </section>
       ${notice}
-      <div class="hero">
-        <div class="hero__date"><i></i>${esc(Store.formatKDate(row.service_date))}</div>
-        ${d.theme ? `<p class="hero__theme">${esc(d.theme)}</p>` : `<p class="hero__theme">${esc(CFG.SITE_TITLE || "온라인 주보")}</p>`}
-        <h1 class="hero__title">${s.title ? esc(s.title) : "이번 주 주보"}</h1>
-        ${(s.ref || s.preacher) ? `<p class="hero__meta">${s.ref ? `<span>${esc(s.ref)}</span>` : ""}${s.preacher ? `<span>${esc(s.preacher)}</span>` : ""}</p>` : ""}
-        <a class="hero__cta" href="#order">예배 순서 보기 ${ICON.arrow}</a>
-      </div>
-
       ${d.welcome ? `<p class="welcome">${esc(d.welcome).replaceAll("\n", "<br>")}</p>` : ""}
 
-      <div class="tiles">
-        ${tile("order", ICON.list, "예배 순서", "순서 · 인도", "")}
-        ${tile("sermon", ICON.book, "말씀", "본문 · 나눔 질문", "")}
-        ${tile("praise", ICON.music, "찬양", "악보 크게 보기", songCount ? songCount + "곡" : "")}
-        ${tile("news", ICON.mega, "청년부 소식", "공지 · 행사 · 모임", newsCount ? String(newsCount) : "")}
-        ${(d.prayers || []).length ? tile("prayer", ICON.hands, "기도제목", "함께 기도해요", "", true) : ""}
-        ${tile("archive", ICON.archive, "지난 주보", "날짜별로 다시 보기", "", true)}
-      </div>
+      <ul class="toc">
+        ${item("order", "예배 순서", `${(d.order || []).length}개 순서`)}
+        ${item("sermon", "말씀", s.ref ? esc(s.ref) : "")}
+        ${item("praise", "찬양", songs ? `<b>${songs}곡</b>` : "")}
+        ${item("news", "청년부 소식", news ? `<b>${news}건</b>` : "")}
+        ${prayers ? item("prayer", "기도제목", `${prayers}가지`) : ""}
+        ${item("archive", "지난 주보", "")}
+      </ul>
 
       ${pinned.length ? `
-        <div class="homeSection">
+        <section class="notice">
           <div class="homeSection__head">
             <h2 class="homeSection__title">꼭 확인해 주세요</h2>
-            <a class="more" href="#news">전체 보기</a>
+            <a class="more" href="#news">소식 전체 보기</a>
           </div>
-          <div class="stack">${pinned.map(newsCard).join("")}</div>
-        </div>` : ""}
+          <div class="newsList">${pinned.map(newsCard).join("")}</div>
+        </section>` : ""}
     `;
-  }
-  function tile(view, icon, title, desc, badge, gold) {
-    return `<a class="tile ${gold ? "tile--gold" : ""}" href="#${view}">
-      <span class="tile__icon">${icon}</span>
-      ${badge ? `<span class="tile__badge">${esc(badge)}</span>` : ""}
-      <span class="tile__title">${esc(title)}</span>
-      <span class="tile__desc">${esc(desc)}</span>
-    </a>`;
   }
 
   // ---------- 예배 순서 ----------
   function renderOrder(d) {
     const verses = d.sermon?.verses || [];
-    const items = (d.order || []).map((it, i) => `
-      <li class="tl">
-        <div class="tl__card">
-          <div class="tl__head">
-            <h3 class="tl__title">${esc(it.title)}</h3>
-            ${it.leader ? `<span class="chip">${esc(it.leader)}</span>` : ""}
-          </div>
-          ${it.desc ? `<p class="tl__desc">${esc(it.desc).replaceAll("\n", "<br>")}</p>` : ""}
-          ${it.show_verses && verses.length ? `
-            <details class="fold">
-              <summary>${esc(d.sermon.ref || "성경 본문")} 펼치기 ${ICON.chevron}</summary>
-              <div class="fold__body" style="white-space:normal">${versesHTML(verses)}</div>
-            </details>` : ""}
-          ${it.fold_text ? `
-            <details class="fold">
-              <summary>${esc(it.fold_title || "내용 보기")} ${ICON.chevron}</summary>
-              <div class="fold__body">${esc(it.fold_text)}</div>
-            </details>` : ""}
-          ${it.link && LINK_LABEL[it.link] ? `<a class="linkBtn" href="#${it.link}">${LINK_LABEL[it.link]} ${ICON.arrow}</a>` : ""}
+    const items = (d.order || []).map((it) => `
+      <li class="lit">
+        <div class="lit__row">
+          <h3 class="lit__title">${esc(it.title)}</h3>
+          ${it.leader ? `<span class="lit__dots" aria-hidden="true"></span><span class="lit__who">${esc(it.leader)}</span>` : ""}
         </div>
+        ${it.desc ? `<p class="lit__desc">${esc(it.desc).replaceAll("\n", "<br>")}</p>` : ""}
+        ${it.show_verses && verses.length ? `
+          <details class="fold">
+            <summary>${esc(d.sermon.ref || "본문")} 펼쳐 읽기</summary>
+            <div class="fold__body" style="white-space:normal">${versesHTML(verses)}</div>
+          </details>` : ""}
+        ${it.fold_text ? `
+          <details class="fold">
+            <summary>${esc(it.fold_title || "내용 보기")}</summary>
+            <div class="fold__body">${esc(it.fold_text)}</div>
+          </details>` : ""}
+        ${it.link && LINK_LABEL[it.link] ? `<div><a class="lit__link" href="#${it.link}">${LINK_LABEL[it.link]}</a></div>` : ""}
       </li>`).join("");
 
     const servers = (d.servers || []).filter((s) => s.role || s.names);
     $('[data-view="order"]').innerHTML = `
-      <div class="pageHead">
-        <p class="eyebrow">Order of Worship</p>
-        <h1 class="pageTitle">예배 순서</h1>
-      </div>
-      ${items ? `<ol class="timeline">${items}</ol>` : `<div class="empty">예배 순서가 아직 없어요.</div>`}
+      <div class="pageHead"><h1 class="pageTitle">예배 순서</h1></div>
+      ${items ? `<ol class="liturgy">${items}</ol>` : `<div class="empty">예배 순서가 아직 올라오지 않았어요.</div>`}
       ${servers.length ? `
-        <h2 class="sectionTitle">이번 주 섬기는 사람들</h2>
-        <div class="card"><div class="servers">
-          ${servers.map((s) => `<div class="server"><div class="server__role">${esc(s.role)}</div><div class="server__names">${esc(s.names || "-")}</div></div>`).join("")}
-        </div></div>` : ""}
+        <h2 class="sectionTitle">섬기는 사람들</h2>
+        <dl class="servers">
+          ${servers.map((s) => `<div class="server"><dt>${esc(s.role)}</dt><dd>${esc(s.names || "")}</dd></div>`).join("")}
+        </dl>` : ""}
     `;
   }
   function versesHTML(verses) {
     return `<ul class="verses">${verses.map((v) => {
       const m = String(v).match(/^\s*(\d+)[.)]?\s+(.*)$/);
-      return m ? `<li><span class="vn">${m[1]}</span><span>${esc(m[2])}</span></li>`
-               : `<li><span class="vn"></span><span>${esc(v)}</span></li>`;
+      return m ? `<li><span class="vn">${m[1]}</span>${esc(m[2])}</li>` : `<li>${esc(v)}</li>`;
     }).join("")}</ul>`;
   }
 
@@ -188,34 +181,22 @@
     const noteKey = "note:" + row.service_date;
     let saved = "";
     try { saved = localStorage.getItem(noteKey) || ""; } catch (e) {}
+    const qs = (s.questions || []).filter(Boolean);
 
     $('[data-view="sermon"]').innerHTML = `
-      <div class="pageHead">
-        <p class="eyebrow">The Word</p>
-        <h1 class="pageTitle">말씀</h1>
-      </div>
-      <div class="sermonHead">
-        ${s.ref ? `<span class="sermonHead__ref">${esc(s.ref)}</span>` : ""}
-        <h2 class="sermonHead__title">${s.title ? esc(s.title) : "설교 제목"}</h2>
-        ${s.preacher ? `<p class="sermonHead__by">${esc(s.preacher)}</p>` : ""}
-      </div>
-
-      ${(s.verses || []).length ? `
-        <h2 class="sectionTitle">본문</h2>
-        <div class="scripture">${versesHTML(s.verses)}</div>` : ""}
-
-      ${s.summary ? `
-        <h2 class="sectionTitle">말씀 요약</h2>
-        <div class="card"><p class="summary">${esc(s.summary)}</p></div>` : ""}
-
-      ${(s.questions || []).filter(Boolean).length ? `
-        <h2 class="sectionTitle">목장 나눔 질문</h2>
-        <ol class="questions">${s.questions.filter(Boolean).map((q) => `<li>${esc(q)}</li>`).join("")}</ol>` : ""}
-
-      <h2 class="sectionTitle">나의 설교 노트</h2>
+      <div class="pageHead"><h1 class="pageTitle">말씀</h1></div>
+      <section class="sermon">
+        ${s.ref ? `<div class="sermon__ref">${esc(s.ref)}</div>` : ""}
+        <h2 class="sermon__title">${s.title ? esc(s.title) : "설교 제목이 아직 없어요"}</h2>
+        ${s.preacher ? `<p class="sermon__by">${esc(s.preacher)}</p>` : ""}
+      </section>
+      ${(s.verses || []).length ? `<h2 class="sectionTitle">본문</h2><div class="scripture">${versesHTML(s.verses)}</div>` : ""}
+      ${s.summary ? `<h2 class="sectionTitle">말씀 요약</h2><p class="summary">${esc(s.summary)}</p>` : ""}
+      ${qs.length ? `<h2 class="sectionTitle">목장 나눔</h2><ol class="questions">${qs.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>` : ""}
+      <h2 class="sectionTitle">설교 노트</h2>
       <div class="note">
-        <textarea id="noteArea" placeholder="말씀을 들으며 마음에 남는 것을 적어보세요.">${esc(saved)}</textarea>
-        <p class="note__hint">이 노트는 내 휴대폰에만 저장돼요. 다른 사람은 볼 수 없어요.</p>
+        <textarea id="noteArea" aria-label="설교 노트" placeholder="마음에 남는 말씀을 적어보세요">${esc(saved)}</textarea>
+        <p class="note__hint">이 휴대폰에만 저장되고, 다른 사람은 볼 수 없어요.</p>
       </div>
     `;
     const area = $("#noteArea");
@@ -236,7 +217,7 @@
     const body = songs.map((s, si) => `
       <section class="song" id="song-${si}">
         <div class="song__head">
-          <span class="song__num">${String(si + 1).padStart(2, "0")}</span>
+          <span class="song__num">${si + 1}</span>
           <div>
             <h3 class="song__title">${esc(s.title || "찬양")}</h3>
             ${s.note ? `<div class="song__note">${esc(s.note)}</div>` : ""}
@@ -248,21 +229,19 @@
             <img src="${esc(im.url)}" alt="${esc(s.title)} 악보" loading="lazy" decoding="async" />
             <span class="sheet__zoom">${ICON.zoom}</span>
           </button>`;
-        }).join("") || `<div class="empty">악보 이미지가 없어요</div>`}
+        }).join("") || `<div class="empty">악보 이미지가 아직 없어요.</div>`}
       </section>`).join("");
 
     $('[data-view="praise"]').innerHTML = `
       <div class="pageHead">
-        <p class="eyebrow">Praise</p>
-        <h1 class="pageTitle">이번 주 찬양</h1>
-        <p class="pageDesc">악보를 누르면 전체화면으로 크게 보고, 좌우로 넘길 수 있어요.</p>
+        <h1 class="pageTitle">찬양</h1>
+        <p class="pageDesc">악보를 누르면 크게 볼 수 있어요.</p>
       </div>
-      ${songs.length > 1 ? `<div class="songNav">${songs.map((s, i) => `<a href="#" data-song="${i}"><b>${i + 1}</b>${esc(s.title || "찬양")}</a>`).join("")}</div>` : ""}
+      ${songs.length > 1 ? `<ol class="setlist">${songs.map((s, i) => `<li><button type="button" data-song="${i}"><span class="setlist__n">${i + 1}</span><span class="setlist__t">${esc(s.title || "찬양")}</span>${s.note ? `<span class="setlist__m">${esc(s.note)}</span>` : ""}</button></li>`).join("")}</ol>` : ""}
       ${body || `<div class="empty">이번 주 찬양이 아직 올라오지 않았어요.</div>`}
     `;
     $$('[data-view="praise"] [data-img]').forEach((b) => b.addEventListener("click", () => openViewer(+b.dataset.img)));
-    $$('[data-view="praise"] [data-song]').forEach((a) => a.addEventListener("click", (e) => {
-      e.preventDefault();
+    $$('[data-view="praise"] [data-song]').forEach((a) => a.addEventListener("click", () => {
       $("#song-" + a.dataset.song)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }));
   }
@@ -270,26 +249,23 @@
   // ---------- 소식 ----------
   function newsCard(n) {
     const link = safeUrl(n.link);
-    return `<article class="card news ${n.pin ? "is-pin" : ""}">
+    return `<article class="news ${n.pin ? "is-pin" : ""}">
       ${(n.pin || n.tag || n.date) ? `<div class="news__top">
-        ${n.pin ? `<span class="tag tag--pin">📌 중요</span>` : ""}
+        ${n.pin ? `<span class="tag tag--pin">중요</span>` : ""}
         ${n.tag ? `<span class="tag">${esc(n.tag)}</span>` : ""}
         ${n.date ? `<span class="news__date">${esc(n.date)}</span>` : ""}
       </div>` : ""}
       <h3 class="news__title">${esc(n.title)}</h3>
       ${n.body ? `<p class="news__body">${esc(n.body)}</p>` : ""}
       ${n.image?.url ? `<div class="news__img"><img src="${esc(n.image.url)}" alt="" loading="lazy"></div>` : ""}
-      ${link ? `<a class="linkBtn" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.link_label || "자세히 보기")} ${ICON.arrow}</a>` : ""}
+      ${link ? `<a class="linkBtn" href="${esc(link)}" target="_blank" rel="noopener">${esc(n.link_label || "자세히 보기")}</a>` : ""}
     </article>`;
   }
   function renderNews(d) {
     const list = [...(d.news || [])].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
     $('[data-view="news"]').innerHTML = `
-      <div class="pageHead">
-        <p class="eyebrow">News</p>
-        <h1 class="pageTitle">청년부 소식</h1>
-      </div>
-      ${list.length ? `<div class="stack">${list.map(newsCard).join("")}</div>` : `<div class="empty">이번 주 소식이 아직 없어요.</div>`}
+      <div class="pageHead"><h1 class="pageTitle">청년부 소식</h1></div>
+      ${list.length ? `<div class="newsList" style="border-top:none">${list.map(newsCard).join("")}</div>` : `<div class="empty">이번 주 소식이 아직 없어요.</div>`}
     `;
   }
 
@@ -298,9 +274,8 @@
     const list = (d.prayers || []).filter(Boolean);
     $('[data-view="prayer"]').innerHTML = `
       <div class="pageHead">
-        <p class="eyebrow">Prayer</p>
-        <h1 class="pageTitle">함께 드리는 기도</h1>
-        <p class="pageDesc">한 주 동안 청년부가 함께 마음을 모아 기도해요.</p>
+        <h1 class="pageTitle">기도제목</h1>
+        <p class="pageDesc">한 주 동안 청년부가 함께 기도해요.</p>
       </div>
       ${list.length ? `<ul class="prayers">${list.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : `<div class="empty">이번 주 기도제목이 아직 없어요.</div>`}
     `;
@@ -308,14 +283,10 @@
 
   // ---------- 지난 주보 ----------
   let archiveLoaded = false;
-  async function renderArchive() {
-    const el = $('[data-view="archive"]');
-    el.innerHTML = `
-      <div class="pageHead">
-        <p class="eyebrow">Archive</p>
-        <h1 class="pageTitle">지난 주보</h1>
-      </div>
-      <div id="archiveList"><div class="empty">불러오는 중…</div></div>`;
+  function renderArchive() {
+    $('[data-view="archive"]').innerHTML = `
+      <div class="pageHead"><h1 class="pageTitle">지난 주보</h1></div>
+      <div id="archiveList"><div class="empty">불러오는 중</div></div>`;
     archiveLoaded = false;
   }
   async function loadArchive() {
@@ -327,14 +298,16 @@
       if (!list.length) { box.innerHTML = `<div class="empty">아직 지난 주보가 없어요.</div>`; return; }
       box.innerHTML = `<ul class="archive">${list.map((r) => {
         const dt = new Date(r.service_date + "T00:00:00");
+        const se = Store.season(r.service_date);
         const cur = state.row && r.id === state.row.id;
         return `<li><a class="${cur ? "is-current" : ""}" href="?date=${r.service_date}#home">
-          <span class="archive__date"><small>${dt.getFullYear()}.${dt.getMonth() + 1}</small><b>${dt.getDate()}</b></span>
-          <span><div class="archive__title">${esc(r.title || "주보")}</div><div class="archive__sub">${esc(r.theme || Store.formatKDate(r.service_date, false))}${cur ? " · 보는 중" : ""}</div></span>
+          <span class="archive__sw" style="--sw:${se.color}"></span>
+          <span class="archive__date"><small>${dt.getFullYear()}</small>${dt.getMonth() + 1}.${String(dt.getDate()).padStart(2, "0")}</span>
+          <span><div class="archive__title">${esc(r.title || "제목 없음")}</div><div class="archive__sub">${esc(r.theme || se.label || se.name || "")}${cur ? (r.theme || se.label || se.name ? ", " : "") + "지금 보는 주보" : ""}</div></span>
         </a></li>`;
       }).join("")}</ul>`;
     } catch (e) {
-      box.innerHTML = `<div class="empty">목록을 불러오지 못했어요.</div>`;
+      box.innerHTML = `<div class="empty">목록을 불러오지 못했어요. 잠시 후 다시 열어주세요.</div>`;
       archiveLoaded = false;
     }
   }

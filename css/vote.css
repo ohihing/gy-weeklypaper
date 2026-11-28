@@ -1,114 +1,112 @@
-/* 총회 투표 페이지 (style.css 위에 덧붙임) */
-.wrap--vote{padding-bottom:60px}
-.voteHero{
-  margin-top:8px;border-radius:var(--r-xl);background:var(--accent);color:var(--accent-ink);
-  padding:24px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow-md);isolation:isolate;
-}
-.voteHero::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(120% 80% at 100% 0%, rgba(184,138,62,.35), transparent 55%)}
-.voteHero__label{font-size:12px;font-weight:700;letter-spacing:.14em;color:#E3CB9B}
-.voteHero__title{margin:6px 0 0;font-family:var(--serif);font-size:25px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
-.live{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12.5px;font-weight:700;
-  background:rgba(244,239,226,.12);border:1px solid rgba(244,239,226,.2);padding:5px 11px;border-radius:999px}
-.live i{width:7px;height:7px;border-radius:50%;background:#7FD19B;box-shadow:0 0 0 0 rgba(127,209,155,.6);animation:ping 1.6s infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(127,209,155,.6)}80%,100%{box-shadow:0 0 0 8px rgba(127,209,155,0)}}
+/* 총회 투표 (style.css 위에 덧붙임 · 관리 화면에서도 결과 표시에 사용) */
+.wrap--vote{padding-bottom:64px}
+.top__inner .live{margin-left:auto}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--sub)}
+.live i{width:7px;height:7px;background:#2E8B57;animation:blink 1.6s ease-in-out infinite}
 
-.bylaw{margin-top:14px}
-.bylaw__sum{font-size:14.5px;line-height:1.85;color:#3A362F;white-space:pre-line;margin:0}
-.bylaw .fold{background:var(--card)}
-.bylaw__full{white-space:normal;padding:4px 16px 18px}
-.bylaw__ch{font-weight:800;color:var(--accent);margin:18px 0 8px;font-size:14.5px}
-.bylaw__ch:first-child{margin-top:4px}
-.bylaw__art{margin:0 0 10px}
-.bylaw__art b{display:block;color:var(--ink);font-size:14px}
-.bylaw__art p{margin:2px 0 0;white-space:pre-line;font-size:14px;line-height:1.75}
-.bylaw__hist{margin-top:16px;font-size:12px;color:var(--muted);white-space:pre-line}
+.cover--vote{padding:28px var(--gutter) 30px}
+.cover--vote .cover__title{font-size:27px}
+.cover--vote .cover__meta{margin-top:10px}
 
-.stage{margin-top:18px}
-.stageCard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 20px;box-shadow:var(--shadow-sm)}
-.stageCard__eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--gold);margin:0 0 6px}
-.stageCard__title{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
-.stageCard__desc{margin:8px 0 0;color:var(--sub);font-size:15px;white-space:pre-line}
-.waiting{text-align:center;padding:42px 20px}
-.waiting__icon{font-size:38px}
-.waiting p{color:var(--sub);margin:10px 0 0}
+/* 진행 단계 */
+.stage{margin-top:0}
+.stageCard{padding:28px 0 30px;border-bottom:1px solid var(--rule)}
+.stageCard__eyebrow{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--season)}
+.stageCard__title{margin:0;font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.4}
+.stageCard__desc{margin:8px 0 0;color:var(--sub);font-size:15.5px;white-space:pre-line}
+.waiting{padding:44px 0}
+.waiting p{color:var(--sub);margin:10px 0 0;font-size:15.5px}
 
 /* 찬반 */
-.choices{display:grid;gap:10px;margin-top:20px}
+.choices{display:grid;gap:8px;margin-top:22px}
 .choice{
-  display:flex;align-items:center;gap:12px;width:100%;
-  border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px;
-  font-size:17px;font-weight:800;cursor:pointer;text-align:left;transition:all .15s ease;
+  display:flex;align-items:center;gap:14px;width:100%;
+  border:1px solid var(--line2, #CFCBC3);background:#fff;padding:17px 16px;
+  font-family:var(--display);font-size:20px;font-weight:600;cursor:pointer;text-align:left;
 }
-.choice__dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:0 0 auto;display:grid;place-items:center}
-.choice.is-on{border-color:var(--accent);background:var(--accent-soft)}
-.choice.is-on .choice__dot{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #fff}
-.choice--no.is-on{border-color:#B4452F;background:#F8E7E2}
-.choice--no.is-on .choice__dot{border-color:#B4452F;background:#B4452F}
-.choice--ab{font-weight:700;color:var(--sub);font-size:15px;padding:12px 18px}
+.choice__dot{width:20px;height:20px;border:1.5px solid #A9A59E;flex:0 0 auto;display:grid;place-items:center}
+.choice.is-on{border-color:var(--season);box-shadow:inset 0 0 0 1px var(--season);background:var(--season-tint)}
+.choice.is-on .choice__dot{border-color:var(--season);background:var(--season);box-shadow:inset 0 0 0 4px #fff}
+.choice--no.is-on{border-color:#A3291F;box-shadow:inset 0 0 0 1px #A3291F;background:#F9ECEA}
+.choice--no.is-on .choice__dot{border-color:#A3291F;background:#A3291F}
+.choice--ab{font-family:var(--sans);font-weight:500;color:var(--sub);font-size:15.5px;padding:13px 16px}
 
-.submit{
-  margin-top:18px;width:100%;border:none;border-radius:16px;padding:16px;
-  background:var(--ink);color:#fff;font-size:17px;font-weight:800;cursor:pointer;
-}
-.submit:disabled{opacity:.35;cursor:default}
-.submitNote{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0}
+.submit{margin-top:20px;width:100%;border:none;padding:17px;background:var(--season);color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.submit:disabled{background:#D8D4CD;color:#fff;cursor:default}
+.submitNote{font-size:13px;color:var(--muted);margin:10px 0 0}
 
-/* 임원 투표표 */
-.ballot{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+/* 투표용지 */
+.ballot{margin-top:22px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);background:#fff}
 .ballot table{width:100%;border-collapse:collapse}
-.ballot th,.ballot td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
+.ballot th,.ballot td{padding:0;text-align:center;border-bottom:1px solid var(--rule)}
+.ballot td+td,.ballot th+th{border-left:1px solid var(--rule)}
 .ballot tr:last-child td{border-bottom:none}
-.ballot thead th{background:#FBF8F1;font-size:14px;font-weight:800;padding:12px 4px;color:var(--accent)}
-.ballot thead th:first-child{text-align:left;padding-left:16px;color:var(--sub);font-weight:700}
-.ballot td.name{text-align:left;padding:0 8px 0 16px;font-weight:800;font-size:16px;white-space:nowrap}
-.cell{width:100%;height:58px;display:grid;place-items:center;border:none;background:transparent;cursor:pointer}
-.cell span{width:28px;height:28px;border-radius:9px;border:2px solid var(--line2);display:grid;place-items:center;transition:all .12s ease;color:#fff;font-size:16px;font-weight:900}
-.cell.is-on span{background:var(--accent);border-color:var(--accent)}
+.ballot thead th{font-family:var(--display);font-size:16px;font-weight:600;padding:12px 4px;border-bottom:1px solid var(--ink)}
+.ballot thead th:first-child{text-align:left;padding-left:12px;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--muted)}
+.ballot td.name{text-align:left;padding:0 8px 0 12px;font-family:var(--display);font-weight:600;font-size:18px;white-space:nowrap}
+.cell{width:100%;height:60px;display:grid;place-items:center;border:none;background:transparent;cursor:pointer}
+.cell span{width:26px;height:26px;border:1.5px solid #A9A59E;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;transition:background .1s}
+.cell.is-on{background:var(--season-tint)}
+.cell.is-on span{background:var(--season);border-color:var(--season)}
 .cell.is-on span::after{content:"✓"}
-.ballotPick{margin-top:14px;display:grid;gap:6px}
-.ballotPick div{display:flex;justify-content:space-between;font-size:14.5px;background:var(--paper);border-radius:10px;padding:10px 14px}
-.ballotPick b{color:var(--accent)}
-.ballotPick .none{color:var(--muted);font-weight:600}
+.ballotPick{margin-top:16px}
+.ballotPick div{display:flex;align-items:baseline;gap:10px;padding:8px 0;font-size:15px}
+.ballotPick div>span:first-child{color:var(--sub)}
+.ballotPick div::after{content:"";order:1;flex:1;border-bottom:2px dotted #C9C5BE;transform:translateY(-4px)}
+.ballotPick b,.ballotPick .none{order:2}
+.ballotPick b{font-family:var(--display);font-size:17px;font-weight:600;color:var(--season)}
+.ballotPick .none{color:var(--muted)}
 
-.candList{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.candList span{background:var(--accent-soft);color:var(--accent);font-weight:800;padding:9px 15px;border-radius:999px;font-size:16px;animation:pop .3s ease}
-@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.candList{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px}
+.candList span{font-family:var(--display);font-weight:600;font-size:22px;animation:fadeIn .4s ease both}
 
-.done{text-align:center;padding:36px 20px}
-.done__check{width:64px;height:64px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:30px}
-.done h3{margin:16px 0 4px;font-size:20px}
+.done{padding:44px 0;text-align:left}
+.done__check{width:44px;height:44px;background:var(--season);position:relative}
+.done__check::after{content:"";position:absolute;left:15px;top:9px;width:10px;height:18px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.done h3{margin:18px 0 4px;font-family:var(--display);font-size:24px;font-weight:600}
 .done p{margin:0;color:var(--sub)}
 
 /* 결과 */
-.result{margin-top:12px}
-.verdict{display:inline-block;font-size:15px;font-weight:900;padding:7px 16px;border-radius:999px;margin-top:14px}
-.verdict--pass{background:var(--accent);color:#fff}
-.verdict--fail{background:#B4452F;color:#fff}
-.bars{display:grid;gap:10px;margin-top:16px}
-.bar__top{display:flex;justify-content:space-between;font-size:14.5px;font-weight:700;margin-bottom:5px}
-.bar__track{height:12px;border-radius:999px;background:var(--paper);overflow:hidden}
-.bar__fill{height:100%;border-radius:999px;background:var(--accent);transition:width .6s ease}
-.bar--no .bar__fill{background:#B4452F}
-.bar--muted .bar__fill{background:var(--line2)}
-.bar--win .bar__top{color:var(--accent)}
-.resNote{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.6}
-.posBlock{padding:16px 0;border-top:1px solid var(--line)}
-.posBlock:first-of-type{border-top:none;padding-top:6px}
-.posBlock__head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.posBlock__name{font-size:15px;font-weight:800;color:var(--sub)}
-.posBlock__winner{font-family:var(--serif);font-size:22px;font-weight:700}
-.warn{background:var(--gold-soft);color:#7A5820;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-top:10px}
-.history{margin-top:26px}
-.history>summary{cursor:pointer;font-weight:700;color:var(--sub);font-size:14px;list-style:none;padding:6px 4px}
-.history>summary::-webkit-details-marker{display:none}
-.history .stageCard{margin-top:10px}
+.verdict{display:block;margin-top:10px;font-family:var(--display);font-size:46px;font-weight:600;line-height:1.1;letter-spacing:-.03em}
+.verdict--pass{color:var(--season)}
+.verdict--fail{color:#A3291F}
+.bars{display:grid;gap:12px;margin-top:20px}
+.bar__top{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:5px}
+.bar__track{height:8px;background:#ECE9E3}
+.bar__fill{height:100%;background:var(--season);transition:width .6s ease}
+.bar--no .bar__fill{background:#A3291F}
+.bar--muted .bar__fill{background:#C9C5BE}
+.bar--win .bar__top{color:var(--season);font-weight:700}
+.resNote{font-size:13.5px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+.posBlock{padding:20px 0 4px}
+.posBlock+.posBlock{border-top:1px solid var(--rule);margin-top:16px}
+.posBlock__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.posBlock__name{font-size:15px;font-weight:600;color:var(--sub)}
+.posBlock__winner{font-family:var(--display);font-size:26px;font-weight:600}
+.warn{background:#F7F2E6;color:#5E4716;border-left:3px solid #86651F;padding:10px 14px;font-size:14px;margin-top:12px}
 
-/* 최종 선출 현황 */
-.finalCard{background:linear-gradient(180deg,#FFFBF2,var(--card));border-color:#E4D3B1;margin-bottom:12px}
-.finalList{display:grid;gap:8px;margin-top:8px}
-.finalRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.finalRow span{font-weight:800;color:var(--sub);font-size:14.5px}
-.finalRow b{font-family:var(--serif);font-size:20px}
-.finalRow em{font-style:normal;font-size:13.5px;font-weight:700;color:#A0711F;text-align:right}
-.revote{display:grid;gap:8px;margin-top:12px}
+/* 최종 선출 */
+.finalCard{border-bottom:2px solid var(--ink)}
+.finalList{margin-top:8px}
+.finalRow{display:flex;align-items:baseline;gap:10px;padding:12px 0}
+.finalRow span{font-size:16px;font-weight:600;color:var(--sub)}
+.finalRow::after{content:"";order:1;flex:1;border-bottom:2px dotted #C9C5BE;transform:translateY(-6px)}
+.finalRow b,.finalRow em{order:2}
+.finalRow b{font-family:var(--display);font-size:24px;font-weight:600}
+.finalRow em{font-style:normal;font-size:14px;font-weight:600;color:#86651F}
+
+/* 회칙 */
+.bylaw{margin-top:8px}
+.bylaw__sum{margin:0;font-size:15px;line-height:1.9;color:var(--ink);white-space:pre-line}
+.bylaw .fold{margin-top:16px}
+.bylaw__full{white-space:normal;font-family:var(--sans);font-size:15px}
+.bylaw__ch{font-family:var(--display);font-weight:600;font-size:17px;margin:22px 0 8px}
+.bylaw__ch:first-child{margin-top:6px}
+.bylaw__art{margin:0 0 12px}
+.bylaw__art b{display:block;font-size:14.5px;font-weight:600}
+.bylaw__art p{margin:2px 0 0;white-space:pre-line;font-size:14.5px;line-height:1.8;color:var(--sub)}
+.bylaw__hist{margin-top:18px;font-size:12.5px;color:var(--muted);white-space:pre-line}
+
+.history{margin-top:34px}
+.history>summary{cursor:pointer;font-weight:600;color:var(--sub);font-size:14.5px;list-style:none;padding:8px 0;border-top:1px solid var(--rule)}
+.history>summary::-webkit-details-marker{display:none}

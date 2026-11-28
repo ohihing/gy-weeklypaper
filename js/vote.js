@@ -26,14 +26,14 @@
       <div class="bylaw__ch">${esc(ch.title)}</div>
       ${ch.articles.map(([h, t]) => `<div class="bylaw__art"><b>${esc(h)}</b><p>${esc(t)}</p></div>`).join("")}
     `).join("") + `<div class="bylaw__hist">${esc(B.history)}</div>`;
-    $("#bylawFull summary").firstChild.textContent = `${B.title} 전문 보기 (${B.revised}) `;
+    $("#bylawFull summary").firstChild.textContent = `회칙 전문 보기 (${B.revised})`;
   }
 
   // ---------- 폴링 ----------
   async function poll() {
     try {
       const s = await Election.getState();
-      $("#liveText").textContent = "실시간 연결됨";
+      $("#liveText").textContent = "실시간";
       const key = s.updated_at + "|" + Election.hasVoted(currentRound(s));
       if (key !== lastKey) {
         lastKey = key;
@@ -41,7 +41,7 @@
         render();
       }
     } catch (e) {
-      $("#liveText").textContent = "연결 재시도 중…";
+      $("#liveText").textContent = "다시 연결 중";
     }
     setTimeout(poll, 2000);
   }
@@ -64,9 +64,9 @@
 
     if ((s.stage === "agenda" || s.stage === "officers") && Election.hasVoted(round)) {
       st.innerHTML = `<div class="stageCard done">
-        <div class="done__check">✓</div>
-        <h3>투표 완료!</h3>
-        <p>모두 투표하면 결과가 이 화면에 나와요.</p>
+        <div class="done__check" aria-hidden="true"></div>
+        <h3>투표했어요</h3>
+        <p>개표가 끝나면 결과가 이 화면에 나와요.</p>
       </div>`;
     } else if (s.stage === "agenda") {
       st.innerHTML = agendaHTML(s);
@@ -86,9 +86,8 @@
       st.innerHTML = (latest.type === "officers" ? Election.finalHTML(s.results) : "") + Election.resultHTML(latest);
     } else {
       st.innerHTML = `<div class="stageCard waiting">
-        <div class="waiting__icon">🙏</div>
-        <h3 class="stageCard__title" style="margin-top:8px">곧 시작합니다</h3>
-        <p>진행에 따라 이 화면이 자동으로 바뀌어요.<br>창을 닫지 말고 기다려 주세요.</p>
+        <h3 class="stageCard__title">곧 시작합니다</h3>
+        <p>진행에 맞춰 이 화면이 자동으로 바뀌어요.<br>창을 닫지 말고 기다려 주세요.</p>
       </div>`;
     }
 
@@ -198,6 +197,8 @@
     }
   }
 
+  Store.applySeason(Store.todayISO());
+  $("#eDate").textContent = Store.formatKDate(Store.todayISO());
   renderBylaws();
   poll();
 })();

@@ -6,8 +6,8 @@
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   const STAGE_LABEL = {
-    waiting: "대기 화면", agenda: "🗳 안건 투표 중", nominate: "후보 추천 화면",
-    officers: "🗳 임원 투표 중", result: "결과 공개 중",
+    waiting: "대기 화면", agenda: "안건 투표 중", nominate: "후보 보여주는 중",
+    officers: "임원 투표 중", result: "결과 공개 중",
   };
   let S = null;
   let busy = false;
@@ -232,5 +232,6 @@
   });
   $("#qrClose").addEventListener("click", () => { $("#qr").hidden = true; });
 
+  Store.applySeason(Store.todayISO());
   init();
 })();

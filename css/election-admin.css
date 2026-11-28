@@ -1,26 +1,28 @@
-:root{--r-xl:22px;--r-lg:16px;--r-md:12px;--serif:"Noto Serif KR","Nanum Myeongjo",serif;
-  --shadow-sm:0 1px 2px rgba(48,40,25,.04),0 4px 14px rgba(48,40,25,.05);--accent-2:#3E6354}
+/* 총회 진행 화면 — vote.css(결과 표시) 함께 사용 */
+:root{--rule:#E4E1DB;--gutter:16px}
 .now{position:sticky;top:57px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  background:var(--accent);color:#F4EFE2;border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 10px 24px rgba(46,75,63,.25)}
-.now__label{font-size:12px;opacity:.7;font-weight:700}
-.now__stage{font-size:18px;font-weight:800}
-.now__count{text-align:right;line-height:1.2}
-.now__count b{font-size:30px;font-weight:900;display:block}
-.now__count span{font-size:12.5px;opacity:.8;font-weight:700}
-.stepHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.stepHead h2{margin:0;font-size:18px}
-.step{width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+  background:var(--season);color:#fff;padding:14px 18px;margin-bottom:16px}
+.now__label{font-size:12.5px;opacity:.75}
+.now__stage{font-family:var(--display);font-size:21px;font-weight:600}
+.now__count{text-align:right;line-height:1.15}
+.now__count b{font-family:var(--display);font-size:34px;font-weight:500;display:block}
+.now__count span{font-size:12.5px;opacity:.8}
+.stepHead{display:flex;align-items:baseline;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.stepHead h2{margin:0;font-family:var(--display);font-weight:600;font-size:20px}
+.step{font-family:var(--display);font-weight:600;font-size:20px;color:var(--season)}
 .rowBtns{display:flex;flex-wrap:wrap;gap:8px}
 .rowBtns .btn{flex:1 1 140px}
 .presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.chipBtn{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--sub)}
-.chipBtn:hover{border-color:var(--accent);color:var(--accent)}
-#resultBox .stageCard{margin-bottom:12px}
-.resHead{font-size:15px;font-weight:800;margin:22px 2px 10px;color:var(--sub)}
-.qr{position:fixed;inset:0;z-index:200;background:rgba(31,29,26,.6);display:grid;place-items:center;padding:20px}
+.chipBtn{border:1px solid var(--line2);background:#fff;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.chipBtn:hover{border-color:var(--season);color:var(--season)}
+#resultBox .stageCard{background:#fff;border:1px solid var(--line);padding:20px 16px;margin-bottom:12px}
+#resultBox .finalCard{border:1px solid var(--line);border-top:4px solid var(--ink)}
+.resHead{font-family:var(--display);font-size:20px;font-weight:600;margin:30px 0 12px}
+.revoteBox{border-color:#E2D3AE;background:#FBF7EE;border-left:3px solid #86651F}
+.revote{display:grid;gap:8px;margin-top:12px}
+.qr{position:fixed;inset:0;z-index:200;background:rgba(31,30,29,.6);display:grid;place-items:center;padding:20px}
 .qr[hidden]{display:none}
-.qr__card{background:#fff;border-radius:24px;padding:26px;width:min(440px,100%);text-align:center}
+.qr__card{background:#fff;padding:28px;width:min(440px,100%);text-align:center;border-top:4px solid var(--season)}
 #qrImg svg,#qrImg img{width:100%;height:auto;display:block}
-.qr__url{font-size:13px;color:var(--sub);word-break:break-all;margin:12px 0 2px}
-.qr__hint{font-size:15px;font-weight:700;margin:6px 0 16px}
-.revoteBox{border-color:#E4D3B1;background:#FFFBF2}
+.qr__url{font-size:13px;color:var(--sub);word-break:break-all;margin:14px 0 2px}
+.qr__hint{font-family:var(--display);font-size:18px;font-weight:600;margin:6px 0 18px}
