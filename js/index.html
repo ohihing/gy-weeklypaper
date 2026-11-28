@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>금촌교회 청년부 · 온라인 주보</title>
+  <meta name="description" content="금촌교회 청년부 온라인 주보 — 예배 순서, 말씀, 찬양 악보, 청년부 소식" />
+  <meta name="theme-color" content="#4A2C6D" />
+
+  <!-- 카카오톡/문자 공유 미리보기 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="금촌교회 청년부 · 온라인 주보" />
+  <meta property="og:description" content="이번 주 예배 순서, 말씀, 찬양 악보, 청년부 소식" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 상단 바 -->
+  <header class="top" id="top">
+    <div class="top__inner">
+      <a class="brand" href="#home">
+        <span class="brand__name" id="brandName">금촌교회 청년부</span>
+        <span class="brand__sub">주보</span>
+      </a>
+      <button class="iconBtn" id="shareBtn" type="button" aria-label="주보 공유하기">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <div class="loading" id="loading">
+      <div class="loading__dot"></div>
+      <p>주보를 불러오는 중…</p>
+    </div>
+
+    <section class="view" data-view="home"></section>
+    <section class="view" data-view="order"></section>
+    <section class="view" data-view="sermon"></section>
+    <section class="view" data-view="praise"></section>
+    <section class="view" data-view="news"></section>
+    <section class="view" data-view="prayer"></section>
+    <section class="view" data-view="archive"></section>
+
+    <footer class="foot">
+      <span id="footName">© 금촌교회 청년부</span>
+    </footer>
+  </main>
+
+  <!-- 하단 탭 -->
+  <nav class="tabbar" aria-label="주보 메뉴"><div class="tabbar__inner">
+    <a href="#home" data-tab="home">
+      <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span>홈</span>
+    </a>
+    <a href="#order" data-tab="order">
+      <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+      <span>순서</span>
+    </a>
+    <a href="#sermon" data-tab="sermon">
+      <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5m0-13c2-1.5 5-2 8-1.5v13c-3-.5-6 0-8 1.5m0-13v13"/></svg>
+      <span>말씀</span>
+    </a>
+    <a href="#praise" data-tab="praise">
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+      <span>찬양</span>
+    </a>
+    <a href="#news" data-tab="news">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6h3l6 4V5L7 9zm13-1a5 5 0 0 1 0 8"/></svg>
+      <span>소식</span>
+    </a>
+  </div></nav>
+
+  <!-- 악보 전체화면 -->
+  <div class="viewer" id="viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="악보 크게 보기">
+    <div class="viewer__top">
+      <div class="viewer__info">
+        <div class="viewer__title" id="viewerTitle"></div>
+        <div class="viewer__counter" id="viewerCounter">1 / 1</div>
+      </div>
+      <div class="viewer__actions">
+        <a class="viewer__btn" id="viewerOpen" href="#" target="_blank" rel="noopener" aria-label="원본 이미지 열기">
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-8 8M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg>
+        </a>
+        <button class="viewer__btn" id="viewerClose" type="button" aria-label="닫기">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="viewer__rail" id="viewerRail"></div>
+    <button class="viewer__nav viewer__nav--prev" id="viewerPrev" type="button" aria-label="이전 악보">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="viewer__nav viewer__nav--next" id="viewerNext" type="button" aria-label="다음 악보">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <div class="viewer__hint">옆으로 넘기면 다음 악보, 두 번 누르면 확대</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

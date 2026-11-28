@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>주보 관리 · 금촌교회 청년부</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F5F1E8" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- 로그인 -->
+  <section class="login" id="loginView" hidden>
+    <form class="login__card" id="loginForm">
+      <h1>주보 관리</h1>
+      <p class="login__sub" id="loginSub">관리자 계정으로 로그인해 주세요.</p>
+      <label class="field">
+        <span>이메일</span>
+        <input type="email" id="loginEmail" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <span>비밀번호</span>
+        <input type="password" id="loginPw" autocomplete="current-password" required />
+      </label>
+      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">로그인</button>
+      <p class="login__err" id="loginErr"></p>
+      <a class="login__back" href="./">← 주보로 돌아가기</a>
+    </form>
+  </section>
+
+  <!-- 관리 화면 -->
+  <div class="app" id="appView" hidden>
+    <header class="bar">
+      <div class="bar__inner">
+        <div class="bar__left">
+          <strong>주보 관리</strong>
+          <span class="modeBadge" id="modeBadge" hidden>데모 모드</span>
+        </div>
+        <div class="bar__right">
+          <a class="btn btn--ghost btn--sm" href="./" target="_blank" rel="noopener">주보 보기</a>
+          <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="demoNote" id="demoNote" hidden>
+      지금은 <b>데모 모드</b>예요. 이 브라우저에만 저장되고 다른 사람에게는 보이지 않아요.
+      실제로 쓰려면 <code>js/config.js</code>에 Supabase 정보를 넣어주세요.
+      <button class="linkish" id="resetDemo" type="button">데모 초기화</button>
+    </div>
+
+    <main class="main">
+      <!-- 주보 선택 -->
+      <div class="picker">
+        <label class="picker__sel">
+          <span class="sr">편집할 주보</span>
+          <select id="bulletinSelect"></select>
+        </label>
+        <button class="btn btn--dark" id="newBtn" type="button">+ 새 주보</button>
+      </div>
+
+      <div id="editor" hidden>
+        <!-- 상단 상태 -->
+        <div class="editHead">
+          <label class="field field--inline">
+            <span>예배 날짜</span>
+            <input type="date" id="fDate" />
+          </label>
+          <label class="switch">
+            <input type="checkbox" id="fPublished" />
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+            <span class="switch__label" id="pubLabel">비공개</span>
+          </label>
+        </div>
+
+        <!-- 탭 -->
+        <nav class="tabs" id="tabs">
+          <button type="button" data-tab="basic" class="is-active">기본</button>
+          <button type="button" data-tab="order">예배 순서</button>
+          <button type="button" data-tab="sermon">말씀</button>
+          <button type="button" data-tab="songs">찬양 악보</button>
+          <button type="button" data-tab="news">소식</button>
+          <button type="button" data-tab="prayers">기도·섬김</button>
+        </nav>
+
+        <div class="panels" id="panels">
+          <!-- 기본 -->
+          <section class="panel is-active" data-panel="basic">
+            <div class="box">
+              <label class="field">
+                <span>이번 주 부제 <em>비워두면 절기 이름이 들어가요 (예: 대림절 첫째 주일)</em></span>
+                <input type="text" data-bind="theme" />
+              </label>
+              <label class="field">
+                <span>주보 색 <em>자동으로 두면 교회력 절기에 맞춰 바뀌어요</em></span>
+                <select data-bind="color" id="fColor">
+                  <option value="">자동 (교회력)</option>
+                  <option value="purple">보라 (대림절 · 사순절)</option>
+                  <option value="gold">금색 (성탄절 · 부활절)</option>
+                  <option value="green">초록 (주현절 · 평상시)</option>
+                  <option value="red">빨강 (성령강림 · 고난주간)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>환영 인사</span>
+                <textarea rows="3" data-bind="welcome"></textarea>
+              </label>
+            </div>
+            <div class="box box--danger">
+              <div>
+                <b>이 주보 삭제</b>
+                <p class="help">올린 악보 이미지까지 함께 지워져요. 되돌릴 수 없어요.</p>
+              </div>
+              <button class="btn btn--danger btn--sm" id="deleteBtn" type="button">삭제</button>
+            </div>
+          </section>
+
+          <!-- 예배 순서 -->
+          <section class="panel" data-panel="order">
+            <p class="help">순서는 ▲▼ 버튼으로 바꿀 수 있어요. ‘연결’을 고르면 해당 페이지로 가는 버튼이 생겨요.</p>
+            <div class="list" id="orderList"></div>
+            <div class="addRow">
+              <button class="btn btn--line" type="button" id="addOrder">+ 순서 추가</button>
+            </div>
+          </section>
+
+          <!-- 말씀 -->
+          <section class="panel" data-panel="sermon">
+            <div class="box">
+              <label class="field">
+                <span>설교 제목</span>
+                <input type="text" data-bind="sermon.title" />
+              </label>
+              <div class="grid2">
+                <label class="field">
+                  <span>설교자</span>
+                  <input type="text" data-bind="sermon.preacher" />
+                </label>
+                <label class="field">
+                  <span>본문</span>
+                  <input type="text" data-bind="sermon.ref" />
+                </label>
+              </div>
+              <label class="field">
+                <span>본문 말씀 <em>한 줄에 한 절씩</em></span>
+                <textarea rows="8" data-lines="sermon.verses"></textarea>
+              </label>
+              <p class="help">맨 앞에 절 번호(11. 12. …)를 쓰면 예쁘게 정리돼서 보여요. 예배 순서의 ‘성경봉독’에서 ‘본문 펼치기’를 켜면 거기에도 보여요.</p>
+            </div>
+            <div class="box">
+              <label class="field">
+                <span>말씀 요약 <em>선택</em></span>
+                <textarea rows="5" data-bind="sermon.summary"></textarea>
+              </label>
+              <label class="field">
+                <span>목장 나눔 질문 <em>한 줄에 하나씩</em></span>
+                <textarea rows="4" data-lines="sermon.questions"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <!-- 찬양 -->
+          <section class="panel" data-panel="songs">
+            <label class="drop" id="bulkDrop">
+              <input type="file" id="bulkInput" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif" multiple hidden />
+              <strong>악보 여러 장 한번에 올리기</strong>
+              <span>JPG · PNG 모두 가능 · 파일 하나당 찬양 1곡으로 추가돼요<br>(파일 이름이 곡 제목이 돼요 · 파일 이름 순서대로)</span>
+            </label>
+            <div class="list" id="songList"></div>
+            <div class="addRow">
+              <button class="btn btn--line" type="button" id="addSong">+ 찬양 직접 추가</button>
+            </div>
+          </section>
+
+          <!-- 소식 -->
+          <section class="panel" data-panel="news">
+            <p class="help">📌 중요 표시를 켜면 홈 화면에도 크게 보여요.</p>
+            <div class="list" id="newsList"></div>
+            <div class="addRow">
+              <button class="btn btn--line" type="button" id="addNews">+ 소식 추가</button>
+            </div>
+          </section>
+
+          <!-- 기도 · 섬김 -->
+          <section class="panel" data-panel="prayers">
+            <div class="box">
+              <label class="field">
+                <span>공동체 기도제목 <em>한 줄에 하나씩</em></span>
+                <textarea rows="6" data-lines="prayers"></textarea>
+              </label>
+            </div>
+            <h3 class="subhead">이번 주 섬기는 사람들</h3>
+            <p class="help">예배 순서 페이지 아래에 보여요. (찬양 인도, 반주, 방송, 안내, 간식 등)</p>
+            <div class="list" id="serverList"></div>
+            <div class="addRow">
+              <button class="btn btn--line" type="button" id="addServer">+ 섬김 추가</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="emptyState" id="emptyState" hidden>
+        <p>아직 주보가 없어요.</p>
+        <button class="btn btn--primary" id="firstBtn" type="button">첫 주보 만들기</button>
+      </div>
+    </main>
+
+    <!-- 저장 바 -->
+    <div class="saveBar" id="saveBar" hidden>
+      <span class="saveBar__status" id="saveStatus">저장됨</span>
+      <div class="saveBar__btns">
+        <button class="btn btn--ghost" id="previewBtn" type="button">미리보기</button>
+        <button class="btn btn--primary" id="saveBtn" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 새 주보 모달 -->
+  <dialog class="modal" id="newModal">
+    <form method="dialog" class="modal__card" id="newForm">
+      <h2>새 주보 만들기</h2>
+      <label class="field">
+        <span>예배 날짜</span>
+        <input type="date" id="newDate" required />
+      </label>
+      <label class="check">
+        <input type="checkbox" id="newCopy" checked />
+        <span>가장 최근 주보의 <b>예배 순서·소식·기도제목·섬김</b>을 복사해서 시작<br><small>찬양 악보와 설교 제목·본문은 비워서 시작해요</small></span>
+      </label>
+      <div class="modal__btns">
+        <button class="btn btn--ghost" value="cancel" type="submit" formnovalidate>취소</button>
+        <button class="btn btn--primary" value="ok" type="submit" id="newOk">만들기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

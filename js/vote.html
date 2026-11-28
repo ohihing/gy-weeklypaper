@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>청년부 총회 투표 · 금촌교회 청년부</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#4A2C6D" />
+  <meta property="og:title" content="금촌교회 청년부 총회 투표" />
+  <meta property="og:description" content="링크를 눌러 투표에 참여해 주세요" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/vote.css" />
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="top__inner">
+      <a class="brand" href="./">
+        <span class="brand__name">금촌교회 청년부</span>
+        <span class="brand__sub">총회</span>
+      </a>
+      <span class="live"><i></i><span id="liveText">연결 중</span></span>
+    </div>
+  </header>
+
+  <main class="wrap wrap--vote">
+    <section class="cover cover--vote">
+      <h1 class="cover__title" id="eTitle">청년부 총회</h1>
+      <p class="cover__meta" id="eDate"></p>
+    </section>
+
+    <div class="stage" id="stage">
+      <div class="stageCard waiting"><div class="loading__dot" style="margin:0 auto"></div><p>불러오는 중</p></div>
+    </div>
+
+    <section class="bylaw">
+      <h2 class="sectionTitle">회칙 안내</h2>
+      <p class="bylaw__sum" id="eSummary"></p>
+      <details class="fold" id="bylawFull">
+        <summary>회칙 전문 보기 <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="fold__body bylaw__full" id="bylawBody"></div>
+      </details>
+    </section>
+
+    <div id="historyBox"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/bylaws.js"></script>
+  <script src="js/election.js"></script>
+  <script src="js/vote.js"></script>
+</body>
+</html>

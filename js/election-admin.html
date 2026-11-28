@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>총회 진행 · 금촌교회 청년부</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#4A2C6D" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300;400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/vote.css" />
+  <link rel="stylesheet" href="css/election-admin.css" />
+</head>
+<body>
+  <section class="login" id="loginView" hidden>
+    <form class="login__card" id="loginForm">
+      <h1>총회 진행</h1>
+      <p class="login__sub">주보 관리자 계정으로 로그인해 주세요.</p>
+      <label class="field"><span>이메일</span><input type="email" id="loginEmail" autocomplete="username" required /></label>
+      <label class="field"><span>비밀번호</span><input type="password" id="loginPw" autocomplete="current-password" required /></label>
+      <button class="btn btn--primary btn--block" type="submit" id="loginBtn">로그인</button>
+      <p class="login__err" id="loginErr"></p>
+    </form>
+  </section>
+
+  <div class="app" id="appView" hidden>
+    <header class="bar">
+      <div class="bar__inner">
+        <div class="bar__left"><strong>총회 진행</strong><span class="modeBadge" id="modeBadge" hidden>데모 모드</span></div>
+        <div class="bar__right">
+          <button class="btn btn--ghost btn--sm" id="qrBtn" type="button">QR 크게</button>
+          <a class="btn btn--ghost btn--sm" href="vote.html" target="_blank" rel="noopener">투표 화면</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- 현재 상태 -->
+      <div class="now">
+        <div>
+          <div class="now__label">지금 청년들 화면</div>
+          <div class="now__stage" id="nowStage">-</div>
+        </div>
+        <div class="now__count" id="nowCount" hidden>
+          <b id="voteCount">0</b><span id="voteBase">명 투표</span>
+        </div>
+      </div>
+
+      <!-- 기본 -->
+      <div class="box">
+        <div class="stepHead"><span class="step">0</span><h2>기본 설정</h2></div>
+        <label class="field"><span>총회 이름</span><input type="text" id="fTitle" /></label>
+        <label class="field"><span>회칙 요약 <em>투표 화면 위에 보여요 · 전문은 펼쳐서 볼 수 있어요</em></span><textarea rows="8" id="fSummary"></textarea></label>
+        <label class="field"><span>출석 인원 (선거권 있는 정회원) <em>안건 가결 기준 계산에 써요 · 0이면 투표 수 기준</em></span>
+          <input type="number" min="0" inputmode="numeric" id="fAttend" />
+        </label>
+        <div class="rowBtns">
+          <button class="btn btn--dark" id="saveBasic" type="button">설정 저장</button>
+          <button class="btn btn--ghost" id="toWaiting" type="button">대기 화면 보여주기</button>
+        </div>
+      </div>
+
+      <!-- 안건 -->
+      <div class="box">
+        <div class="stepHead"><span class="step">1</span><h2>안건 투표</h2></div>
+        <label class="field"><span>안건 제목</span><input type="text" id="fAgTitle" /></label>
+        <label class="field"><span>안건 설명</span><textarea rows="3" id="fAgDesc"></textarea></label>
+        <label class="field"><span>가결 기준</span>
+          <select id="fAgTh">
+            <option value="two_thirds">3분의 2 이상 찬성 (회칙 개정 기준)</option>
+            <option value="majority">과반수 찬성</option>
+          </select>
+        </label>
+        <div class="rowBtns">
+          <button class="btn btn--primary" id="startAgenda" type="button">안건 투표 시작</button>
+          <button class="btn btn--danger" id="closeAgenda" type="button">마감 · 결과 공개</button>
+        </div>
+      </div>
+
+      <!-- 임원 -->
+      <div class="box">
+        <div class="stepHead"><span class="step">2</span><h2>임원 선출</h2></div>
+        <div class="field"><span>뽑을 직책</span>
+          <div class="presets">
+            <button type="button" class="chipBtn" data-pos="회장,회계">2인 · 회장 회계</button>
+            <button type="button" class="chipBtn" data-pos="회장,총무,회계">3인 · 회장 총무 회계</button>
+          </div>
+          <input type="text" id="fPos" />
+          <p class="help" style="margin:4px 2px 0">쉼표로 구분 · 직접 고쳐도 돼요 (예: 회장,부회장,회계)</p>
+        </div>
+        <label class="field"><span>후보 <em>한 줄에 한 명 · 추천받는 대로 입력</em></span><textarea rows="6" id="fCand"></textarea></label>
+        <div class="rowBtns">
+          <button class="btn btn--dark" id="showNominate" type="button">후보 화면에 반영</button>
+          <button class="btn btn--primary" id="startOfficers" type="button">임원 투표 시작</button>
+          <button class="btn btn--danger" id="closeOfficers" type="button">마감 · 결과 공개</button>
+        </div>
+        <p class="help" style="margin-top:12px">동점이면 후보를 동점자만 남기고 직책도 해당 직책만 남긴 뒤 ‘임원 투표 시작’을 다시 누르면 재투표돼요.</p>
+      </div>
+
+      <!-- 결과 -->
+      <div id="resultBox"></div>
+
+      <div class="box box--danger" style="margin-top:24px">
+        <div><b>전체 초기화</b><p class="help">모든 투표 기록과 결과를 지우고 처음 상태로 돌려요. 리허설 끝나고 한 번 눌러주세요.</p></div>
+        <button class="btn btn--danger btn--sm" id="resetAll" type="button">초기화</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="qr" id="qr" hidden>
+    <div class="qr__card">
+      <div id="qrImg"></div>
+      <p class="qr__url" id="qrUrl"></p>
+      <p class="qr__hint">휴대폰 카메라로 찍어 투표 화면을 여세요</p>
+      <button class="btn btn--dark btn--block" id="qrClose" type="button">닫기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/election.js"></script>
+  <script src="js/election-admin.js"></script>
+</body>
+</html>
