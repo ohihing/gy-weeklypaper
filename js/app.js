@@ -168,11 +168,23 @@
         </dl>` : ""}
     `;
   }
-  function versesHTML(verses) {
-    return `<ul class="verses">${verses.map((v) => {
-      const m = String(v).match(/^\s*(\d+)[.)]?\s+(.*)$/);
-      return m ? `<li><span class="vn">${m[1]}</span>${esc(m[2])}</li>` : `<li>${esc(v)}</li>`;
+  function parseVerse(v) {
+    const m = String(v).match(/^\s*(\d+)[.)]?\s+(.*)$/);
+    return m ? { n: m[1], text: m[2] } : { n: "", text: String(v) };
+  }
+  function versesHTML(verses, marks) {
+    const pick = !!marks;
+    return `<ul class="verses ${pick ? "verses--pick" : ""}">${verses.map((v, i) => {
+      const { n, text } = parseVerse(v);
+      const attrs = pick ? ` data-v="${i}" role="button" tabindex="0" aria-pressed="${marks.includes(i)}" class="${marks.includes(i) ? "is-marked" : ""}"` : "";
+      return `<li${attrs}>${n ? `<span class="vn">${n}</span>` : ""}<span class="vt">${esc(text)}</span></li>`;
     }).join("")}</ul>`;
+  }
+  function getMarks(date) {
+    try { return JSON.parse(localStorage.getItem("marks:" + date) || "[]"); } catch (e) { return []; }
+  }
+  function setMarks(date, arr) {
+    try { localStorage.setItem("marks:" + date, JSON.stringify(arr)); } catch (e) {}
   }
 
   // ---------- 말씀 ----------
@@ -190,7 +202,9 @@
         <h2 class="sermon__title">${s.title ? esc(s.title) : "설교 제목이 아직 없어요"}</h2>
         ${s.preacher ? `<p class="sermon__by">${esc(s.preacher)}</p>` : ""}
       </section>
-      ${(s.verses || []).length ? `<h2 class="sectionTitle">본문</h2><div class="scripture">${versesHTML(s.verses)}</div>` : ""}
+      ${(s.verses || []).length ? `<h2 class="sectionTitle">본문</h2>
+        <p class="markHint">마음에 남는 구절을 누르면 밑줄이 그어져요. 다시 누르면 지워져요.</p>
+        <div class="scripture" id="scripture">${versesHTML(s.verses, getMarks(row.service_date))}</div>` : ""}
       ${s.summary ? `<h2 class="sectionTitle">말씀 요약</h2><p class="summary">${esc(s.summary)}</p>` : ""}
       ${qs.length ? `<h2 class="sectionTitle">목장 나눔</h2><ol class="questions">${qs.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>` : ""}
       <h2 class="sectionTitle">설교 노트</h2>
@@ -201,6 +215,18 @@
       </div>
     `;
     $("#noteImgBtn").addEventListener("click", () => saveNoteImage(row, d, $("#noteArea").value));
+    const toggle = (li) => {
+      const i = +li.dataset.v;
+      let marks = getMarks(row.service_date);
+      marks = marks.includes(i) ? marks.filter((x) => x !== i) : [...marks, i].sort((a, b) => a - b);
+      setMarks(row.service_date, marks);
+      li.classList.toggle("is-marked", marks.includes(i));
+      li.setAttribute("aria-pressed", marks.includes(i));
+    };
+    $$("#scripture [data-v]").forEach((li) => {
+      li.addEventListener("click", () => toggle(li));
+      li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(li); } });
+    });
     const area = $("#noteArea");
     let t;
     area?.addEventListener("input", () => {
@@ -236,7 +262,7 @@
     return out;
   }
 
-  async function renderNoteCanvas(row, d, note) {
+  async function renderNoteCanvas(row, d, note, marks = []) {
     const W = 1080, P = 96, maxW = W - P * 2;
     const se = state.season;
     const white = se.key === "white";
@@ -255,9 +281,19 @@
     ctx.font = `600 62px ${display}`;
     const titleLines = wrapLines(ctx, s.title || "설교 노트", maxW);
     ctx.font = `400 40px ${display}`;
-    const noteLines = wrapLines(ctx, note.trim(), maxW);
+    const noteLines = note.trim() ? wrapLines(ctx, note.trim(), maxW) : [];
+    // 밑줄 그은 말씀
+    const VIND = 62, verseLH = 66;
+    ctx.font = `400 37px ${display}`;
+    const verseBlocks = marks.map((i) => {
+      const { n, text } = parseVerse(d.sermon.verses[i]);
+      return { n, lines: wrapLines(ctx, text, maxW - VIND) };
+    });
+    const versesH = verseBlocks.reduce((h, b) => h + b.lines.length * verseLH + 26, 0);
     const coverH = 430, titleLH = 86, noteLH = 72;
-    let H = coverH + 90 + titleLines.length * titleLH + 30 + 50 + 70 + noteLines.length * noteLH + 200;
+    let H = coverH + 90 + titleLines.length * titleLH + 30 + 50 + 70
+      + (verseBlocks.length ? versesH + (noteLines.length ? 90 : 0) : 0)
+      + noteLines.length * noteLH + 200;
     H = Math.max(H, 1350);
     c.width = W; c.height = H;
 
@@ -298,6 +334,30 @@
     y += 34;
     ctx.fillStyle = "#1F1E1D"; ctx.fillRect(P, y, maxW, 3);
     y += 92;
+    // 밑줄 그은 말씀
+    if (verseBlocks.length) {
+      verseBlocks.forEach((b) => {
+        ctx.fillStyle = se.color; ctx.font = `700 26px ${sans}`;
+        ctx.fillText(b.n, P, y - 8);
+        ctx.font = `400 37px ${display}`;
+        b.lines.forEach((l) => {
+          const w = ctx.measureText(l).width;
+          ctx.fillStyle = se.color; ctx.globalAlpha = .22;
+          ctx.fillRect(P + VIND, y - 8, w, 16);           // 형광펜 느낌
+          ctx.globalAlpha = 1;
+          ctx.fillRect(P + VIND, y + 12, w, 3);            // 밑줄
+          ctx.fillStyle = "#1F1E1D";
+          ctx.fillText(l, P + VIND, y);
+          y += verseLH;
+        });
+        y += 26;
+      });
+      if (noteLines.length) {
+        y += 10;
+        ctx.fillStyle = "#E4E1DB"; ctx.fillRect(P, y - 20, maxW, 2);
+        y += 80;
+      }
+    }
     // 노트
     ctx.fillStyle = "#1F1E1D"; ctx.font = `400 40px ${display}`;
     noteLines.forEach((l) => { ctx.fillText(l, P, y); y += noteLH; });
@@ -326,11 +386,12 @@
   }
 
   async function saveNoteImage(row, d, note) {
-    if (!note.trim()) { toast("노트를 먼저 적어주세요"); $("#noteArea")?.focus(); return; }
+    const marks = getMarks(row.service_date).filter((i) => (d.sermon?.verses || [])[i]);
+    if (!note.trim() && !marks.length) { toast("밑줄을 긋거나 노트를 먼저 적어주세요"); $("#noteArea")?.focus(); return; }
     const btn = $("#noteImgBtn");
     btn.disabled = true; btn.textContent = "이미지 만드는 중";
     try {
-      const canvas = await renderNoteCanvas(row, d, note);
+      const canvas = await renderNoteCanvas(row, d, note, marks);
       const blob = await new Promise((r) => canvas.toBlob(r, "image/png"));
       const fileName = `설교노트_${row.service_date}.png`;
       const file = new File([blob], fileName, { type: "image/png" });
