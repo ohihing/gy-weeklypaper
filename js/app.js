@@ -339,13 +339,19 @@
       $("#noteImg").src = url;
       m.hidden = false;
       document.body.classList.add("is-locked");
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      $("#noteShare").textContent = isMobile ? "저장하기" : "이미지 다운로드";
+      $(".noteModal__hint").textContent = isMobile
+        ? "이미지를 길게 눌러도 사진으로 저장할 수 있어요."
+        : "다운로드 폴더에 PNG 파일로 저장돼요.";
       $("#noteShare").onclick = async () => {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file], title: "설교 노트" }); return; } catch (e) { if (e.name === "AbortError") return; }
         }
         const a = document.createElement("a");
         a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-        toast("이미지를 저장했어요");
+        toast(isMobile ? "이미지를 저장했어요" : "다운로드 폴더에 저장했어요");
       };
     } catch (e) {
       console.error(e);
